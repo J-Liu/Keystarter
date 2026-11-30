@@ -30,6 +30,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     private var maxDaysField: NSTextField!
     private var opacityValueLabel: NSTextField!
     private var cornerRadiusValueLabel: NSTextField!
+    private var browserGrantButtons: [NSButton: String] = [:]
 
     // Layout constants
     private let labelWidth: CGFloat = 120
@@ -40,7 +41,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     init() {
         let screenFrame = NSScreen.main?.visibleFrame ?? .zero
         let width: CGFloat = 600
-        let height: CGFloat = 580
+        let height: CGFloat = 650
         let x = screenFrame.midX - width / 2
         let y = screenFrame.midY - height / 2
         let frame = NSRect(x: x, y: y, width: width, height: height)
@@ -1043,28 +1044,37 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         // Check permissions
         let hasAccessibility = PermissionManager.shared.hasAccessibilityPermission()
 
+        // Check automation permissions for running browsers
+        let browserPermissions = PermissionManager.shared.checkAllBrowserAutomationPermissions()
+
         // Build status text
         var statusText = ""
-        if hasAccessibility {
+        if hasAccessibility && browserPermissions.contains(where: { $0.hasPermission }) {
             statusText = L("permissions.status.allGranted")
+        } else if hasAccessibility {
+            statusText = L("permissions.status.clickToGrant")
         } else {
             statusText = L("permissions.status.clickToGrant")
         }
         alert.informativeText = statusText
 
-        let containerHeight: CGFloat = 110
-        let containerView = NSView(frame: NSRect(x: 0, y: 0, width: 320, height: containerHeight))
+        // Calculate container height based on browser count
+        let baseHeight: CGFloat = 60
+        let browserHeight: CGFloat = 30
+        let containerHeight = baseHeight + CGFloat(browserPermissions.count) * browserHeight + 20
+        let containerView = NSView(frame: NSRect(x: 0, y: 0, width: 380, height: containerHeight))
 
-        let accessibilityIcon = NSImageView(frame: NSRect(x: 10, y: 80, width: 20, height: 20))
+        // Accessibility permission
+        let accessibilityIcon = NSImageView(frame: NSRect(x: 10, y: containerHeight - 30, width: 20, height: 20))
         accessibilityIcon.image = NSImage(named: hasAccessibility ? NSImage.statusAvailableName : NSImage.statusUnavailableName)
         containerView.addSubview(accessibilityIcon)
 
         let accessibilityLabel = NSTextField(labelWithString: L("permissions.status.accessibility"))
-        accessibilityLabel.frame = NSRect(x: 35, y: 80, width: 170, height: 20)
+        accessibilityLabel.frame = NSRect(x: 35, y: containerHeight - 30, width: 170, height: 20)
         containerView.addSubview(accessibilityLabel)
 
         if !hasAccessibility {
-            let accessibilityButton = NSButton(frame: NSRect(x: 210, y: 78, width: 100, height: 24))
+            let accessibilityButton = NSButton(frame: NSRect(x: 270, y: containerHeight - 32, width: 100, height: 24))
             accessibilityButton.title = L("permissions.status.grant")
             accessibilityButton.bezelStyle = .rounded
             accessibilityButton.target = self
@@ -1072,27 +1082,94 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             containerView.addSubview(accessibilityButton)
         }
 
-        let inputIcon = NSImageView(frame: NSRect(x: 10, y: 50, width: 20, height: 20))
-        inputIcon.image = NSImage(named: NSImage.statusAvailableName)
-        containerView.addSubview(inputIcon)
+        // Automation permissions header
+        let automationHeader = NSTextField(labelWithString: L("permissions.status.automation"))
+        automationHeader.frame = NSRect(x: 10, y: containerHeight - 55, width: 200, height: 20)
+        automationHeader.font = .boldSystemFont(ofSize: 12)
+        containerView.addSubview(automationHeader)
 
-        let inputLabel = NSTextField(labelWithString: L("permissions.status.inputMonitoring"))
-        inputLabel.frame = NSRect(x: 35, y: 50, width: 275, height: 20)
-        containerView.addSubview(inputLabel)
+        // Automation permission - show browser list
+        var yOffset = containerHeight - 80
+        for (name, hasPermission) in browserPermissions {
+            let browserIcon = NSImageView(frame: NSRect(x: 25, y: yOffset, width: 16, height: 16))
+            browserIcon.image = NSImage(named: hasPermission ? NSImage.statusAvailableName : NSImage.statusUnavailableName)
+            containerView.addSubview(browserIcon)
 
-        // Automation permission - show info text
-        let automationIcon = NSImageView(frame: NSRect(x: 10, y: 20, width: 20, height: 20))
-        automationIcon.image = NSImage(named: NSImage.statusNoneName)
-        containerView.addSubview(automationIcon)
+            let browserLabel = NSTextField(labelWithString: name)
+            browserLabel.frame = NSRect(x: 45, y: yOffset, width: 150, height: 18)
+            containerView.addSubview(browserLabel)
 
-        let automationLabel = NSTextField(wrappingLabelWithString: L("permissions.status.automationHint"))
-        automationLabel.frame = NSRect(x: 35, y: 5, width: 275, height: 40)
-        automationLabel.font = .systemFont(ofSize: 12)
-        automationLabel.textColor = .secondaryLabelColor
-        containerView.addSubview(automationLabel)
+            if !hasPermission {
+                let grantButton = NSButton(frame: NSRect(x: 270, y: yOffset - 2, width: 100, height: 24))
+                grantButton.title = L("permissions.status.grant")
+                grantButton.bezelStyle = .rounded
+                grantButton.target = self
+                grantButton.action = #selector(grantBrowserAutomationPermission(_:))
+                browserGrantButtons[grantButton] = name
+                containerView.addSubview(grantButton)
+            }
+
+            yOffset -= 28
+        }
+
+        // Open Automation Settings button
+        let openSettingsButton = NSButton(frame: NSRect(x: 10, y: 5, width: 180, height: 24))
+        openSettingsButton.title = L("permissions.status.openAutomationSettings")
+        openSettingsButton.bezelStyle = .rounded
+        openSettingsButton.target = self
+        openSettingsButton.action = #selector(openAutomationSettings)
+        containerView.addSubview(openSettingsButton)
+
+        // Reset permissions button
+        let resetButton = NSButton(frame: NSRect(x: 200, y: 5, width: 170, height: 24))
+        resetButton.title = L("permissions.status.resetAutomation")
+        resetButton.bezelStyle = .rounded
+        resetButton.target = self
+        resetButton.action = #selector(resetAutomationPermissions)
+        containerView.addSubview(resetButton)
 
         alert.accessoryView = containerView
         alert.runModal()
+    }
+
+    @objc private func grantBrowserAutomationPermission(_ sender: NSButton) {
+        guard let browserName = browserGrantButtons[sender] else { return }
+
+        // Get bundle ID for browser
+        let bundleId: String
+        switch browserName {
+        case "Safari":
+            bundleId = "com.apple.Safari"
+        case "Google Chrome":
+            bundleId = "com.google.Chrome"
+        case "Microsoft Edge":
+            bundleId = "com.microsoft.edgemac"
+        case "Arc":
+            bundleId = "company.thebrowser.Browser"
+        default:
+            return
+        }
+
+        // Request automation permission
+        PermissionManager.shared.requestAutomationPermission(for: bundleId) { [weak self] success in
+            DispatchQueue.main.async {
+                // Refresh the permissions dialog
+                self?.showPermissionsStatus()
+            }
+        }
+    }
+
+    @objc private func openAutomationSettings() {
+        PermissionManager.shared.openAutomationSettings()
+    }
+
+    @objc private func resetAutomationPermissions() {
+        PermissionManager.shared.resetAppleEventsPermission {
+            DispatchQueue.main.async {
+                // Refresh the permissions dialog after reset
+                self.showPermissionsStatus()
+            }
+        }
     }
 
     @objc private func grantAccessibilityPermission() {
