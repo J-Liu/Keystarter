@@ -291,6 +291,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         clipboardItem.state = clipboardEnabled ? .on : .off
         appMenu.addItem(clipboardItem)
 
+        // Start at Login toggle
+        let startAtLogin = UserDefaults.standard.bool(forKey: "startAtLogin")
+        let loginItem = NSMenuItem(
+            title: L("menu.startAtLogin"),
+            action: #selector(toggleLoginItemFromMenu),
+            keyEquivalent: ""
+        )
+        loginItem.target = self
+        loginItem.state = startAtLogin ? .on : .off
+        appMenu.addItem(loginItem)
+
         appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(
             withTitle: L("menu.checkUpdates"),
@@ -516,6 +527,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             ClipboardManager.shared.stop()
         }
+    }
+
+    @objc private func toggleLoginItemFromMenu(_ sender: NSMenuItem) {
+        let currentEnabled = UserDefaults.standard.bool(forKey: "startAtLogin")
+        let newEnabled = !currentEnabled
+        PermissionManager.shared.setLoginItem(enabled: newEnabled)
+        sender.state = newEnabled ? .on : .off
     }
 
     private func setupStatusBar() {

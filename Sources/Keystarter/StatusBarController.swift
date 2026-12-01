@@ -69,6 +69,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     private var monitorMenuItem: NSMenuItem?
     private var clipboardMenuItem: NSMenuItem?
+    private var loginItemMenuItem: NSMenuItem?
 
     private func setupMenu() {
         // Open Launcher
@@ -106,6 +107,17 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         clipboardMenuItem?.target = self
         clipboardMenuItem?.state = clipboardEnabled ? .on : .off
         menu.addItem(clipboardMenuItem!)
+
+        // Start at Login toggle
+        let startAtLogin = UserDefaults.standard.bool(forKey: "startAtLogin")
+        loginItemMenuItem = NSMenuItem(
+            title: L("menu.startAtLogin"),
+            action: #selector(toggleLoginItem),
+            keyEquivalent: ""
+        )
+        loginItemMenuItem?.target = self
+        loginItemMenuItem?.state = startAtLogin ? .on : .off
+        menu.addItem(loginItemMenuItem!)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -170,8 +182,10 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         // Refresh check state from UserDefaults
         let monitorEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         let clipboardEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
+        let startAtLogin = UserDefaults.standard.bool(forKey: "startAtLogin")
         monitorMenuItem?.state = monitorEnabled ? .on : .off
         clipboardMenuItem?.state = clipboardEnabled ? .on : .off
+        loginItemMenuItem?.state = startAtLogin ? .on : .off
     }
 
     // MARK: - Actions
@@ -204,6 +218,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         } else {
             ClipboardManager.shared.stop()
         }
+    }
+
+    @objc private func toggleLoginItem(_ sender: NSMenuItem) {
+        let currentEnabled = UserDefaults.standard.bool(forKey: "startAtLogin")
+        let newEnabled = !currentEnabled
+        PermissionManager.shared.setLoginItem(enabled: newEnabled)
+        sender.state = newEnabled ? .on : .off
+        loginItemMenuItem?.state = sender.state
     }
 
     @objc private func checkUpdates() {
