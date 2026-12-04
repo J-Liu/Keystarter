@@ -68,8 +68,7 @@ final class NetworkModule: NSObject, StatusModule {
 
     private weak var chartView: NetworkChartView?
     private weak var tableView: NSTableView?
-    private var lastProcessDataTime: Date?
-    
+
     // MARK: - Init
     
     override init() {
@@ -93,18 +92,9 @@ final class NetworkModule: NSObject, StatusModule {
     }
 
     func refreshSummary() {
-        // Fetch process data every 2 seconds to keep it fresh for detail view
-        let now = Date()
-        let shouldFetchProcesses: Bool
-        if let lastTime = lastProcessDataTime {
-            shouldFetchProcesses = now.timeIntervalSince(lastTime) >= 2
-        } else {
-            shouldFetchProcesses = true
-        }
-        if shouldFetchProcesses {
-            lastProcessDataTime = now
-        }
-        updateNetworkData(includeProcesses: shouldFetchProcesses)
+        // Don't fetch process list here - only needed when popover is open
+        // Process list is fetched in refreshDetail() instead
+        updateNetworkData(includeProcesses: false)
     }
 
     private func updateNetworkData(includeProcesses: Bool = false) {

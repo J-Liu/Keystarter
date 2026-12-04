@@ -36,8 +36,8 @@ final class CPUModule: NSObject, StatusModule {
         summaryValue = value
 
         coreUsages = ProcessInfoProvider.shared.getPerCoreCPUUsage()
-        let newProcesses = ProcessInfoProvider.shared.getProcessesByCPU(limit: 100)
-        processQueue.sync { processes = newProcesses }
+        // Don't fetch process list here - only needed when popover is open
+        // Process list is fetched in refreshDetail() instead
 
         // Calculate system/user totals for history
         var systemTotal: Double = 0

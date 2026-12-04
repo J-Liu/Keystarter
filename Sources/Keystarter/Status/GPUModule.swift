@@ -222,7 +222,8 @@ final class GPUModule: NSObject, StatusModule {
         // Read ANE utilization
         self.aneUtilization = readANEUtilization()
 
-        processes = getGPUProcesses(limit: 100)
+        // Don't fetch process list here - only needed when popover is open
+        // Process list is fetched in refreshDetail() instead
 
         let value = String(format: "%.0f", info.device)
         summaryText = value

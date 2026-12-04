@@ -55,21 +55,11 @@ final class DiskModule: NSObject, StatusModule {
 
     private weak var chartView: DiskChartView?
     private weak var tableView: NSTableView?
-    private var lastProcessDataTime: Date?
 
     func refreshSummary() {
-        // Fetch process data periodically (every 5 seconds) to keep it fresh
-        let now = Date()
-        let shouldFetchProcesses: Bool
-        if let lastTime = lastProcessDataTime {
-            shouldFetchProcesses = now.timeIntervalSince(lastTime) >= 5
-        } else {
-            shouldFetchProcesses = true  // First time
-        }
-        if shouldFetchProcesses {
-            lastProcessDataTime = now
-        }
-        updateDiskData(includeProcesses: shouldFetchProcesses)
+        // Don't fetch process list here - only needed when popover is open
+        // Process list is fetched in refreshDetail() instead
+        updateDiskData(includeProcesses: false)
     }
 
     private func updateDiskData(includeProcesses: Bool = false) {
