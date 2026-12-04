@@ -1326,10 +1326,6 @@ final class LauncherWindow: NSWindow {
                 // If it's a .app bundle, add it
                 if name.hasSuffix(".app") {
                     if !seenPaths.contains(fullPath) {
-                        // Skip agent apps (no UI, background only)
-                        if isAgentApp(path: fullPath) {
-                            continue
-                        }
                         seenPaths.insert(fullPath)
                         let displayName = (name as NSString).deletingPathExtension
                         let category = readAppCategory(path: fullPath)
@@ -1381,33 +1377,6 @@ final class LauncherWindow: NSWindow {
         }
     }
 
-    /// Check if an app is an agent (background-only, no UI).
-    /// Only filters system agent apps - user-installed agents (like TeamViewerHost) are kept.
-    private func isAgentApp(path: String) -> Bool {
-        // Only filter agent apps in system directories
-        // User-installed agents (in /Applications, ~/Applications) are kept
-        let isSystemApp = path.hasPrefix("/System/") || path.hasPrefix("/Library/Apple/")
-        guard isSystemApp else { return false }
-
-        let plistPath = path + "/Contents/Info.plist"
-        guard let data = FileManager.default.contents(atPath: plistPath),
-              let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any] else {
-            return false
-        }
-
-        // LSUIElement = 1 means agent app (no Dock icon, background only)
-        if let uiElement = plist["LSUIElement"] as? Bool, uiElement {
-            return true
-        }
-        if let uiElement = plist["Application is agent (UIElement)"] as? Bool, uiElement {
-            return true
-        }
-        // LSBackgroundOnly = 1 means background-only app (no UI at all)
-        if let bgOnly = plist["LSBackgroundOnly"] as? Bool, bgOnly {
-            return true
-        }
-        return false
-    }
 }
 
 // MARK: - NSSearchFieldDelegate
