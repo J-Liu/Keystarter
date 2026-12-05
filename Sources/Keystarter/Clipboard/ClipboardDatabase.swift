@@ -122,11 +122,28 @@ final class ClipboardDatabase {
         return results
     }
 
-    /// Delete entries older than specified days
+    /// Delete entries older than specified days, including associated image files
     func deleteOlderThan(days: Int) -> Int {
         lock.lock()
         defer { lock.unlock() }
         let cutoff = Date().timeIntervalSince1970 - Double(days * 86400)
+
+        // First, get all image entries to delete (to clean up files)
+        let querySql = "SELECT content FROM clipboard WHERE type = 'image' AND created_at < ?;"
+        var queryStmt: OpaquePointer?
+        if sqlite3_prepare_v2(db, querySql, -1, &queryStmt, nil) == SQLITE_OK {
+            sqlite3_bind_int64(queryStmt, 1, Int64(cutoff))
+            while sqlite3_step(queryStmt) == SQLITE_ROW {
+                if let content = sqlite3_column_text(queryStmt, 0) {
+                    let path = String(cString: content)
+                    // Delete the image file
+                    try? FileManager.default.removeItem(atPath: path)
+                }
+            }
+            sqlite3_finalize(queryStmt)
+        }
+
+        // Then delete all entries from database
         let sql = "DELETE FROM clipboard WHERE created_at < ?;"
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return 0 }
