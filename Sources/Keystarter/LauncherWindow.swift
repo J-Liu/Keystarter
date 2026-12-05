@@ -599,7 +599,10 @@ final class LauncherWindow: NSWindow {
     }
 
     func show() {
-        // App list is loaded once at startup and monitored for changes
+        // Ensure apps are loaded (first call or after changes)
+        if results.isEmpty {
+            loadApplications()
+        }
 
         // Save current input source immediately before any async operations
         saveCurrentInputSource()
@@ -1410,12 +1413,17 @@ final class LauncherWindow: NSWindow {
             return a.name.lowercased() < b.name.lowercased()
         }
 
-        // Update on main thread for thread safety
+        // Update on main thread
         DispatchQueue.main.async { [weak self] in
-            self?.results = items
-            self?.filteredResults = items
-            // Update LauncherIndex with pre-built aliases
+            guard let self = self else { return }
+            self.results = items
+            self.filteredResults = items
             LauncherIndex.shared.update(apps: items.map { ($0.name, $0.path, nil) })
+
+            // If launcher is visible, refresh the grid
+            if self.isVisible {
+                self.updateGridView()
+            }
         }
     }
 
