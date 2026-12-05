@@ -42,6 +42,12 @@ final class LauncherWindow: NSWindow {
     private var gridScrollView: NSScrollView!
     private var isSearchMode = false
 
+    /// Grid selection mode (when no search input, arrow keys enter this mode)
+    private var isGridSelectMode = false
+    private var selectedGridIndex: Int = 0
+    private var gridAppItems: [LaunchItem] = []  // Apps currently displayed in grid
+    private var gridItemViews: [NSView] = []  // Grid item views for highlighting
+
     /// Data source for the result list.
     private var results: [LaunchItem] = []
     private var filteredResults: [LaunchItem] = []
@@ -124,8 +130,13 @@ final class LauncherWindow: NSWindow {
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self = self, self.isVisible else { return event }
 
-            // Esc - close window
+            // Esc - close window or exit grid select mode
             if event.keyCode == 53 {
+                if self.isGridSelectMode {
+                    self.isGridSelectMode = false
+                    self.updateGridSelectionHighlight()
+                    return nil
+                }
                 self.hide()
                 return nil
             }
@@ -134,6 +145,71 @@ final class LauncherWindow: NSWindow {
             if event.modifierFlags.contains(.command) && event.keyCode == 13 {
                 self.hide()
                 return nil
+            }
+
+            // Handle WASD and HJKL for grid selection (only when search is empty)
+            if !self.isSearchMode && self.searchField.stringValue.isEmpty {
+                let chars = event.characters?.lowercased() ?? ""
+                let handled: Bool
+
+                switch event.keyCode {
+                // WASD
+                case 13: // W - up
+                    handled = chars == "w"
+                    if handled {
+                        if !self.isGridSelectMode { self.enterGridSelectMode() }
+                        self.moveGridSelection(rows: -1)
+                    }
+                case 1: // S - down
+                    handled = chars == "s"
+                    if handled {
+                        if !self.isGridSelectMode { self.enterGridSelectMode() }
+                        self.moveGridSelection(rows: 1)
+                    }
+                case 0: // A - left
+                    handled = chars == "a"
+                    if handled {
+                        if !self.isGridSelectMode { self.enterGridSelectMode() }
+                        self.moveGridSelection(columns: -1)
+                    }
+                case 2: // D - right
+                    handled = chars == "d"
+                    if handled {
+                        if !self.isGridSelectMode { self.enterGridSelectMode() }
+                        self.moveGridSelection(columns: 1)
+                    }
+                // HJKL
+                case 4: // H - left
+                    handled = chars == "h"
+                    if handled {
+                        if !self.isGridSelectMode { self.enterGridSelectMode() }
+                        self.moveGridSelection(columns: -1)
+                    }
+                case 38: // J - down
+                    handled = chars == "j"
+                    if handled {
+                        if !self.isGridSelectMode { self.enterGridSelectMode() }
+                        self.moveGridSelection(rows: 1)
+                    }
+                case 40: // K - up
+                    handled = chars == "k"
+                    if handled {
+                        if !self.isGridSelectMode { self.enterGridSelectMode() }
+                        self.moveGridSelection(rows: -1)
+                    }
+                case 37: // L - right
+                    handled = chars == "l"
+                    if handled {
+                        if !self.isGridSelectMode { self.enterGridSelectMode() }
+                        self.moveGridSelection(columns: 1)
+                    }
+                default:
+                    handled = false
+                }
+
+                if handled {
+                    return nil
+                }
             }
 
             // Handle standard editing commands manually for the search field
@@ -539,6 +615,8 @@ final class LauncherWindow: NSWindow {
         // Reset search
         searchField.stringValue = ""
         isSearchMode = false
+        isGridSelectMode = false
+        selectedGridIndex = 0
         gridScrollView.isHidden = false
         scrollView.isHidden = true
         previewScrollView.isHidden = true // Hide preview in grid mode
@@ -1132,6 +1210,9 @@ final class LauncherWindow: NSWindow {
             groupedApps = [(L("settings.groupBy.frequency"), sorted)]
         }
 
+        // Collect all apps for grid selection
+        gridAppItems = groupedApps.flatMap { $0.1 }
+
         // Calculate total height needed
         var totalHeight: CGFloat = 10 // top padding
 
@@ -1153,6 +1234,10 @@ final class LauncherWindow: NSWindow {
         // Start placing items from top (y=0 with flipped coordinates)
         var y: CGFloat = 10
         var x: CGFloat = 10
+        var globalIndex = 0
+
+        // Clear and rebuild grid item views
+        gridItemViews = []
 
         for (groupName, apps) in groupedApps {
             // Group header - skip if only one group (frequency mode)
@@ -1168,11 +1253,14 @@ final class LauncherWindow: NSWindow {
             x = 10
             var index = 0
             for app in apps {
-                let itemView = createGridItemView(app: app, size: NSSize(width: itemWidth, height: itemHeight))
+                let isSelected = isGridSelectMode && globalIndex == selectedGridIndex
+                let itemView = createGridItemView(app: app, size: NSSize(width: itemWidth, height: itemHeight), index: globalIndex, isSelected: isSelected)
                 itemView.frame = NSRect(x: x, y: y, width: itemWidth, height: itemHeight)
                 gridView.addSubview(itemView)
+                gridItemViews.append(itemView)
 
                 index += 1
+                globalIndex += 1
                 x += itemWidth + spacing
                 if index % columns == 0 {
                     x = 10
@@ -1188,8 +1276,29 @@ final class LauncherWindow: NSWindow {
         // No need to scroll - flipped view naturally starts at top (y=0)
     }
 
-    private func createGridItemView(app: LaunchItem, size: NSSize) -> NSView {
+    /// Update grid selection highlight without rebuilding the entire grid
+    private func updateGridSelectionHighlight() {
+        for (index, view) in gridItemViews.enumerated() {
+            let isSelected = isGridSelectMode && index == selectedGridIndex
+            if isSelected {
+                view.wantsLayer = true
+                view.layer?.backgroundColor = NSColor.selectedContentBackgroundColor.withAlphaComponent(0.3).cgColor
+                view.layer?.cornerRadius = 8
+            } else {
+                view.layer?.backgroundColor = NSColor.clear.cgColor
+            }
+        }
+    }
+
+    private func createGridItemView(app: LaunchItem, size: NSSize, index: Int, isSelected: Bool) -> NSView {
         let view = NSView(frame: NSRect(x: 0, y: 0, width: size.width, height: size.height))
+
+        // Selection highlight background
+        if isSelected {
+            view.wantsLayer = true
+            view.layer?.backgroundColor = NSColor.selectedContentBackgroundColor.withAlphaComponent(0.3).cgColor
+            view.layer?.cornerRadius = 8
+        }
 
         // Icon
         let iconSize: CGFloat = 75
@@ -1383,6 +1492,11 @@ final class LauncherWindow: NSWindow {
 
 extension LauncherWindow: NSSearchFieldDelegate {
     func controlTextDidChange(_ obj: Notification) {
+        // Exit grid select mode when user starts typing
+        if isGridSelectMode {
+            isGridSelectMode = false
+            updateGridSelectionHighlight()
+        }
         filterResults(with: searchField.stringValue)
     }
 
@@ -1390,24 +1504,50 @@ extension LauncherWindow: NSSearchFieldDelegate {
     func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         switch commandSelector {
         case #selector(NSResponder.cancelOperation(_:)):
+            if isGridSelectMode {
+                // Exit grid select mode
+                isGridSelectMode = false
+                updateGridSelectionHighlight()
+                return true
+            }
             hide()
             return true
         case #selector(NSResponder.moveUp(_:)):
             if isSearchMode {
                 // In search mode, navigate results
                 moveSelection(by: -1)
+            } else if isGridSelectMode {
+                // In grid select mode, move selection up
+                moveGridSelection(rows: -1)
             } else {
-                // In grid mode, navigate history
-                navigateHistoryUp()
+                // In grid mode with empty search, enter select mode
+                enterGridSelectMode()
             }
             return true
         case #selector(NSResponder.moveDown(_:)):
             if isSearchMode {
                 // In search mode, navigate results
                 moveSelection(by: 1)
+            } else if isGridSelectMode {
+                // In grid select mode, move selection down
+                moveGridSelection(rows: 1)
             } else {
-                // In grid mode, navigate history
-                navigateHistoryDown()
+                // In grid mode with empty search, enter select mode
+                enterGridSelectMode()
+            }
+            return true
+        case #selector(NSResponder.moveLeft(_:)):
+            if isGridSelectMode {
+                moveGridSelection(columns: -1)
+            } else if !isSearchMode {
+                enterGridSelectMode()
+            }
+            return true
+        case #selector(NSResponder.moveRight(_:)):
+            if isGridSelectMode {
+                moveGridSelection(columns: 1)
+            } else if !isSearchMode {
+                enterGridSelectMode()
             }
             return true
         case #selector(NSResponder.insertNewline(_:)):
@@ -1420,6 +1560,9 @@ extension LauncherWindow: NSSearchFieldDelegate {
                 // Execute selected item
                 saveToHistory()
                 executeSelected()
+            } else if isGridSelectMode {
+                // Execute grid selection
+                executeGridSelection()
             }
             return true
         case #selector(NSResponder.insertTab(_:)):
@@ -1487,9 +1630,18 @@ extension LauncherWindow: NSTableViewDataSource, NSTableViewDelegate {
 
 extension LauncherWindow {
     override func keyDown(with event: NSEvent) {
+        let chars = event.characters?.lowercased() ?? ""
+
         switch event.keyCode {
         case 53: // Esc
-            hide()
+            if isGridSelectMode {
+                // Exit grid select mode
+                isGridSelectMode = false
+                updateGridSelectionHighlight()
+            } else {
+                hide()
+            }
+
         case 36, 76: // Enter / Return
             if isSearchMode {
                 if event.modifierFlags.contains(.command) {
@@ -1497,18 +1649,159 @@ extension LauncherWindow {
                 } else {
                     executeSelected()
                 }
+            } else if isGridSelectMode {
+                executeGridSelection()
             }
+
         case 125: // Down arrow
             if isSearchMode {
                 moveSelection(by: 1)
+            } else if !isSearchMode {
+                enterGridSelectMode()
+                moveGridSelection(rows: 1)
             }
+
         case 126: // Up arrow
             if isSearchMode {
                 moveSelection(by: -1)
+            } else if isGridSelectMode {
+                moveGridSelection(rows: -1)
             }
+
+        case 123: // Left arrow
+            if isGridSelectMode {
+                moveGridSelection(columns: -1)
+            } else if !isSearchMode {
+                enterGridSelectMode()
+            }
+
+        case 124: // Right arrow
+            if isGridSelectMode {
+                moveGridSelection(columns: 1)
+            } else if !isSearchMode {
+                enterGridSelectMode()
+            }
+
+        // WASD (gaming direction keys)
+        case 13: // W - up
+            if isGridSelectMode {
+                moveGridSelection(rows: -1)
+            } else if !isSearchMode && chars == "w" {
+                enterGridSelectMode()
+            }
+        case 1: // S - down
+            if isGridSelectMode || (!isSearchMode && chars == "s") {
+                if !isGridSelectMode { enterGridSelectMode() }
+                moveGridSelection(rows: 1)
+            }
+        case 0: // A - left
+            if isGridSelectMode || (!isSearchMode && chars == "a") {
+                if !isGridSelectMode { enterGridSelectMode() }
+                moveGridSelection(columns: -1)
+            }
+        case 2: // D - right
+            if isGridSelectMode || (!isSearchMode && chars == "d") {
+                if !isGridSelectMode { enterGridSelectMode() }
+                moveGridSelection(columns: 1)
+            }
+
+        // HJKL (vim direction keys)
+        case 4: // H - left
+            if isGridSelectMode || (!isSearchMode && chars == "h") {
+                if !isGridSelectMode { enterGridSelectMode() }
+                moveGridSelection(columns: -1)
+            }
+        case 38: // J - down
+            if isGridSelectMode || (!isSearchMode && chars == "j") {
+                if !isGridSelectMode { enterGridSelectMode() }
+                moveGridSelection(rows: 1)
+            }
+        case 40: // K - up
+            if isGridSelectMode {
+                moveGridSelection(rows: -1)
+            } else if !isSearchMode && chars == "k" {
+                enterGridSelectMode()
+            }
+        case 37: // L - right
+            if isGridSelectMode || (!isSearchMode && chars == "l") {
+                if !isGridSelectMode { enterGridSelectMode() }
+                moveGridSelection(columns: 1)
+            }
+
         default:
             super.keyDown(with: event)
         }
+    }
+
+    /// Enter grid selection mode
+    private func enterGridSelectMode() {
+        guard !isSearchMode else { return }
+        isGridSelectMode = true
+        selectedGridIndex = 0
+        updateGridSelectionHighlight()
+        // No need to scroll on first entry - grid starts at top
+    }
+
+    /// Move grid selection by rows or columns
+    private func moveGridSelection(rows: Int = 0, columns: Int = 0) {
+        guard isGridSelectMode, !gridAppItems.isEmpty else { return }
+
+        let itemWidth: CGFloat = 95
+        let spacing: CGFloat = 10
+        let columnsPerPage = Int(gridView.bounds.width / (itemWidth + spacing))
+
+        let currentRow = selectedGridIndex / columnsPerPage
+        let currentCol = selectedGridIndex % columnsPerPage
+
+        var newRow = currentRow + rows
+        var newCol = currentCol + columns
+
+        // Clamp to valid range
+        let totalItems = gridAppItems.count
+        let totalRows = (totalItems + columnsPerPage - 1) / columnsPerPage
+
+        newRow = max(0, min(totalRows - 1, newRow))
+        newCol = max(0, min(columnsPerPage - 1, newCol))
+
+        let newIndex = newRow * columnsPerPage + newCol
+        selectedGridIndex = min(newIndex, totalItems - 1)
+
+        updateGridSelectionHighlight()
+        scrollToGridSelection()
+    }
+
+    /// Scroll to make selected item visible
+    private func scrollToGridSelection() {
+        guard isGridSelectMode else { return }
+
+        let itemWidth: CGFloat = 95
+        let itemHeight: CGFloat = 95
+        let spacing: CGFloat = 10
+        let columns = Int(gridView.bounds.width / (itemWidth + spacing))
+
+        let row = selectedGridIndex / columns
+        let itemY = CGFloat(row) * (itemHeight + spacing) + 10
+
+        // Get visible rect
+        let visibleRect = gridScrollView.contentView.bounds
+
+        // Only scroll if item is outside visible area
+        let itemBottom = itemY
+        let itemTop = itemY + itemHeight
+        let visibleBottom = visibleRect.origin.y
+        let visibleTop = visibleRect.origin.y + visibleRect.height
+
+        if itemBottom < visibleBottom || itemTop > visibleTop {
+            // Item is not fully visible, scroll to it
+            gridScrollView.contentView.scroll(to: NSPoint(x: 0, y: itemY - 20))
+        }
+    }
+
+    /// Execute the selected grid item
+    private func executeGridSelection() {
+        guard isGridSelectMode, selectedGridIndex < gridAppItems.count else { return }
+        let item = gridAppItems[selectedGridIndex]
+        executeItem(item)
     }
 
     private func moveSelection(by offset: Int) {
