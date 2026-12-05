@@ -674,7 +674,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HotkeyManager.shared.unregisterAll()
         ClipboardManager.shared.stop()
     }
-    
+    // MARK: - Clipboard Cleanup
+
+    private let clipboardCleanupKey = "keystarter.clipboard.lastCleanup"
+
+    private func checkClipboardCleanup() {
+        let now = Date()
+        let lastCleanup = UserDefaults.standard.object(forKey: clipboardCleanupKey) as? Date ?? .distantPast
+        let hoursSinceLastCleanup = now.timeIntervalSince(lastCleanup) / 3600
+
+        // Run cleanup once per day (24 hours)
+        if hoursSinceLastCleanup >= 24 {
+            let deleted = ClipboardManager.shared.db.deleteOlderThan(days: 30)
+            if deleted > 0 {
+                print("[Clipboard] Daily cleanup: removed \(deleted) entries older than 30 days")
+            }
+            UserDefaults.standard.set(now, forKey: clipboardCleanupKey)
+        }
+    }
+
     // MARK: - Running App Monitoring
     
     private var runningAppTimer: Timer?
@@ -683,8 +701,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Check running apps every hour
         runningAppTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
             self?.recordRunningApps()
+            self?.checkClipboardCleanup()  // Check daily (internal logic handles 24h interval)
         }
-        
+
         // Also check immediately on launch
         recordRunningApps()
     }

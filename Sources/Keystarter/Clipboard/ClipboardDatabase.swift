@@ -121,4 +121,34 @@ final class ClipboardDatabase {
         sqlite3_finalize(stmt)
         return results
     }
+
+    /// Delete entries older than specified days
+    func deleteOlderThan(days: Int) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        let cutoff = Date().timeIntervalSince1970 - Double(days * 86400)
+        let sql = "DELETE FROM clipboard WHERE created_at < ?;"
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return 0 }
+        sqlite3_bind_int64(stmt, 1, Int64(cutoff))
+        sqlite3_step(stmt)
+        let changes = Int(sqlite3_changes(db))
+        sqlite3_finalize(stmt)
+        return changes
+    }
+
+    /// Get total count of entries
+    func totalCount() -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        let sql = "SELECT COUNT(*) FROM clipboard;"
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return 0 }
+        var count = 0
+        if sqlite3_step(stmt) == SQLITE_ROW {
+            count = Int(sqlite3_column_int(stmt, 0))
+        }
+        sqlite3_finalize(stmt)
+        return count
+    }
 }

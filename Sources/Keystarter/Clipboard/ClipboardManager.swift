@@ -21,6 +21,7 @@ final class ClipboardManager {
     func start() {
         lastChangeCount = NSPasteboard.general.changeCount
         log("ClipboardManager started, initial count: \(lastChangeCount)")
+
         timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
             self?.checkClipboard()
         }
