@@ -147,8 +147,8 @@ final class LauncherWindow: NSWindow {
                 return nil
             }
 
-            // Handle WASD and HJKL for grid selection (only when search is empty)
-            if !self.isSearchMode && self.searchField.stringValue.isEmpty {
+            // Handle WASD and HJKL for grid selection (only when already in select mode)
+            if self.isGridSelectMode {
                 let chars = event.characters?.lowercased() ?? ""
                 let handled: Bool
 
@@ -156,53 +156,29 @@ final class LauncherWindow: NSWindow {
                 // WASD
                 case 13: // W - up
                     handled = chars == "w"
-                    if handled {
-                        if !self.isGridSelectMode { self.enterGridSelectMode() }
-                        self.moveGridSelection(rows: -1)
-                    }
+                    if handled { self.moveGridSelection(rows: -1) }
                 case 1: // S - down
                     handled = chars == "s"
-                    if handled {
-                        if !self.isGridSelectMode { self.enterGridSelectMode() }
-                        self.moveGridSelection(rows: 1)
-                    }
+                    if handled { self.moveGridSelection(rows: 1) }
                 case 0: // A - left
                     handled = chars == "a"
-                    if handled {
-                        if !self.isGridSelectMode { self.enterGridSelectMode() }
-                        self.moveGridSelection(columns: -1)
-                    }
+                    if handled { self.moveGridSelection(columns: -1) }
                 case 2: // D - right
                     handled = chars == "d"
-                    if handled {
-                        if !self.isGridSelectMode { self.enterGridSelectMode() }
-                        self.moveGridSelection(columns: 1)
-                    }
+                    if handled { self.moveGridSelection(columns: 1) }
                 // HJKL
                 case 4: // H - left
                     handled = chars == "h"
-                    if handled {
-                        if !self.isGridSelectMode { self.enterGridSelectMode() }
-                        self.moveGridSelection(columns: -1)
-                    }
+                    if handled { self.moveGridSelection(columns: -1) }
                 case 38: // J - down
                     handled = chars == "j"
-                    if handled {
-                        if !self.isGridSelectMode { self.enterGridSelectMode() }
-                        self.moveGridSelection(rows: 1)
-                    }
+                    if handled { self.moveGridSelection(rows: 1) }
                 case 40: // K - up
                     handled = chars == "k"
-                    if handled {
-                        if !self.isGridSelectMode { self.enterGridSelectMode() }
-                        self.moveGridSelection(rows: -1)
-                    }
+                    if handled { self.moveGridSelection(rows: -1) }
                 case 37: // L - right
                     handled = chars == "l"
-                    if handled {
-                        if !self.isGridSelectMode { self.enterGridSelectMode() }
-                        self.moveGridSelection(columns: 1)
-                    }
+                    if handled { self.moveGridSelection(columns: 1) }
                 default:
                     handled = false
                 }
@@ -1547,17 +1523,25 @@ extension LauncherWindow: NSSearchFieldDelegate {
         case #selector(NSResponder.moveLeft(_:)):
             if isGridSelectMode {
                 moveGridSelection(columns: -1)
+                return true
             } else if !isSearchMode {
+                // Empty search - enter select mode
                 enterGridSelectMode()
+                return true
             }
-            return true
+            // Let system handle cursor movement in search field
+            return false
         case #selector(NSResponder.moveRight(_:)):
             if isGridSelectMode {
                 moveGridSelection(columns: 1)
+                return true
             } else if !isSearchMode {
+                // Empty search - enter select mode
                 enterGridSelectMode()
+                return true
             }
-            return true
+            // Let system handle cursor movement in search field
+            return false
         case #selector(NSResponder.insertNewline(_:)):
             if isAutocompleteMode && !autocompleteSuggestions.isEmpty {
                 // Confirm autocomplete
@@ -1664,9 +1648,11 @@ extension LauncherWindow {
         case 125: // Down arrow
             if isSearchMode {
                 moveSelection(by: 1)
-            } else if !isSearchMode {
-                enterGridSelectMode()
+            } else if isGridSelectMode {
                 moveGridSelection(rows: 1)
+            } else {
+                // Only up/down arrows can enter grid select mode
+                enterGridSelectMode()
             }
 
         case 126: // Up arrow
@@ -1674,12 +1660,16 @@ extension LauncherWindow {
                 moveSelection(by: -1)
             } else if isGridSelectMode {
                 moveGridSelection(rows: -1)
+            } else {
+                // Empty search - enter select mode
+                enterGridSelectMode()
             }
 
         case 123: // Left arrow
             if isGridSelectMode {
                 moveGridSelection(columns: -1)
             } else if !isSearchMode {
+                // Empty search - enter select mode
                 enterGridSelectMode()
             }
 
@@ -1687,52 +1677,43 @@ extension LauncherWindow {
             if isGridSelectMode {
                 moveGridSelection(columns: 1)
             } else if !isSearchMode {
+                // Empty search - enter select mode
                 enterGridSelectMode()
             }
 
-        // WASD (gaming direction keys)
+        // WASD (gaming direction keys) - only work when already in grid select mode
         case 13: // W - up
-            if isGridSelectMode {
+            if isGridSelectMode && chars == "w" {
                 moveGridSelection(rows: -1)
-            } else if !isSearchMode && chars == "w" {
-                enterGridSelectMode()
             }
         case 1: // S - down
-            if isGridSelectMode || (!isSearchMode && chars == "s") {
-                if !isGridSelectMode { enterGridSelectMode() }
+            if isGridSelectMode && chars == "s" {
                 moveGridSelection(rows: 1)
             }
         case 0: // A - left
-            if isGridSelectMode || (!isSearchMode && chars == "a") {
-                if !isGridSelectMode { enterGridSelectMode() }
+            if isGridSelectMode && chars == "a" {
                 moveGridSelection(columns: -1)
             }
         case 2: // D - right
-            if isGridSelectMode || (!isSearchMode && chars == "d") {
-                if !isGridSelectMode { enterGridSelectMode() }
+            if isGridSelectMode && chars == "d" {
                 moveGridSelection(columns: 1)
             }
 
-        // HJKL (vim direction keys)
+        // HJKL (vim direction keys) - only work when already in grid select mode
         case 4: // H - left
-            if isGridSelectMode || (!isSearchMode && chars == "h") {
-                if !isGridSelectMode { enterGridSelectMode() }
+            if isGridSelectMode && chars == "h" {
                 moveGridSelection(columns: -1)
             }
         case 38: // J - down
-            if isGridSelectMode || (!isSearchMode && chars == "j") {
-                if !isGridSelectMode { enterGridSelectMode() }
+            if isGridSelectMode && chars == "j" {
                 moveGridSelection(rows: 1)
             }
         case 40: // K - up
-            if isGridSelectMode {
+            if isGridSelectMode && chars == "k" {
                 moveGridSelection(rows: -1)
-            } else if !isSearchMode && chars == "k" {
-                enterGridSelectMode()
             }
         case 37: // L - right
-            if isGridSelectMode || (!isSearchMode && chars == "l") {
-                if !isGridSelectMode { enterGridSelectMode() }
+            if isGridSelectMode && chars == "l" {
                 moveGridSelection(columns: 1)
             }
 
