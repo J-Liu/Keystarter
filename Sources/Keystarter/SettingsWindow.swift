@@ -1243,6 +1243,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         alert.addButton(withTitle: "Cancel")
         if alert.runModal() == .alertFirstButtonReturn {
             ClipboardManager.shared.db.clearClipboard()
+            // Notify clipboard panel to refresh
+            NotificationCenter.default.post(name: .clipboardChanged, object: nil)
         }
     }
 

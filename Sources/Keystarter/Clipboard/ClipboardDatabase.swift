@@ -86,6 +86,21 @@ final class ClipboardDatabase {
     func clearClipboard() {
         lock.lock()
         defer { lock.unlock() }
+
+        // First, get all image file paths to delete
+        let sql = "SELECT content FROM clipboard WHERE type = 'image';"
+        var stmt: OpaquePointer?
+        if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                if let content = sqlite3_column_text(stmt, 0) {
+                    let path = String(cString: content)
+                    try? FileManager.default.removeItem(atPath: path)
+                }
+            }
+            sqlite3_finalize(stmt)
+        }
+
+        // Then delete all entries from database
         sqlite3_exec(db, "DELETE FROM clipboard;", nil, nil, nil)
     }
 

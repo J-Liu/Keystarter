@@ -204,6 +204,13 @@ final class ClipboardPanel: NSObject {
         alert.addButton(withTitle: L("alert.cancel"))
         if alert.runModal() == .alertFirstButtonReturn {
             ClipboardManager.shared.db.clearClipboard()
+            // Clear thumbnail cache
+            thumbnailCacheQueue.sync {
+                thumbnailCache.removeAll()
+            }
+            // Refresh cache and notify
+            refreshCache()
+            NotificationCenter.default.post(name: .clipboardChanged, object: nil)
         }
     }
 
