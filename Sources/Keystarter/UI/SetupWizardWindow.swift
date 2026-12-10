@@ -5,9 +5,10 @@ import AppKit
 import Carbon
 
 /// First launch setup wizard.
-/// Step 1: Record hotkey
+/// Step 1: Record launcher hotkey
 /// Step 2: Request permissions (directly triggers system dialog)
-/// Step 3: Done
+/// Step 3: Automation permissions
+/// Step 4: Done
 final class SetupWizardWindow: NSWindow {
 
     private var hotkeyRecorder: HotkeyRecorderButton!
@@ -85,27 +86,27 @@ final class SetupWizardWindow: NSWindow {
 
         switch step {
         case 0:
-            stepLabel.stringValue = "Step 1 of 4: Hotkey"
-            descriptionLabel.stringValue = "Set a global hotkey to open Keystarter from anywhere.\n\nDefault: ⌘ Space"
+            stepLabel.stringValue = L("setup.step.hotkeyLauncher")
+            descriptionLabel.stringValue = L("setup.step.hotkeyLauncher.desc")
             hotkeyRecorder.isHidden = false
             hotkeyRecorder.setShortcut(keyCode: UInt16(49), modifiers: .command)
             nextButton.title = "Next"
 
         case 1:
-            stepLabel.stringValue = "Step 2 of 4: Accessibility"
-            descriptionLabel.stringValue = "Keystarter needs Accessibility permission for global hotkeys.\n\nClick Next to open System Settings."
+            stepLabel.stringValue = L("setup.step.accessibility")
+            descriptionLabel.stringValue = L("setup.step.accessibility.desc")
             hotkeyRecorder.isHidden = true
             nextButton.title = "Grant Permission"
 
         case 2:
-            stepLabel.stringValue = "Step 3 of 4: Automation"
-            descriptionLabel.stringValue = "Keystarter needs Automation permission to save browser URLs.\n\nClick Next to open System Settings and enable Safari (and other browsers)."
+            stepLabel.stringValue = L("setup.step.automation")
+            descriptionLabel.stringValue = L("setup.step.automation.desc")
             hotkeyRecorder.isHidden = true
             nextButton.title = "Grant Permission"
 
         case 3:
-            stepLabel.stringValue = "Step 4 of 4: Done"
-            descriptionLabel.stringValue = "Setup complete!\n\nYou can now use Keystarter."
+            stepLabel.stringValue = L("setup.step.done")
+            descriptionLabel.stringValue = L("setup.step.done.desc")
             hotkeyRecorder.isHidden = true
             nextButton.title = "Finish"
 
@@ -117,7 +118,7 @@ final class SetupWizardWindow: NSWindow {
     @objc private func nextStep() {
         switch currentStep {
         case 0:
-            // Save hotkey
+            // Save launcher hotkey
             if let delegate = NSApp.delegate as? AppDelegate {
                 let keyCode = hotkeyRecorder.keyCode
                 let modifiers = hotkeyRecorder.modifiers

@@ -176,7 +176,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         languagePopup.action = #selector(languageChanged(_:))
         stack.addArrangedSubview(makeRow(label: L("settings.language"), control: languagePopup))
 
-        // Row: Hotkey
+        // Row: Launcher Hotkey
         hotkeyRecorder = HotkeyRecorderButton()
         hotkeyRecorder.onKeyRecorded = { [weak self] recorder in
             self?.hotkeyChanged(recorder: recorder)
@@ -189,7 +189,12 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         } else {
             hotkeyRecorder.setShortcut(keyCode: UInt16(49), modifiers: .command)
         }
-        stack.addArrangedSubview(makeRow(label: L("settings.hotkey"), control: hotkeyRecorder))
+        stack.addArrangedSubview(makeRow(label: L("settings.launcherHotkey"), control: hotkeyRecorder))
+
+        // Row: Window Switcher
+        let windowSwitcherCheckbox = NSButton(checkboxWithTitle: L("settings.windowSwitcher.enable"), target: self, action: #selector(windowSwitcherToggled(_:)))
+        windowSwitcherCheckbox.state = (UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true) ? .on : .off
+        stack.addArrangedSubview(makeRow(label: "", control: windowSwitcherCheckbox))
 
         // Row: Status Bar
         let statusBarPopup = NSPopUpButton()
@@ -853,6 +858,16 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     private func hotkeyChanged(recorder: HotkeyRecorderButton) {
         (NSApp.delegate as? AppDelegate)?.updateHotkey(keyCode: recorder.keyCode, modifiers: recorder.modifiers)
+    }
+
+    @objc private func windowSwitcherToggled(_ sender: NSButton) {
+        let enabled = sender.state == .on
+        UserDefaults.standard.set(enabled, forKey: "windowSwitcher.enabled")
+        if enabled {
+            WindowSwitcherManager.shared.start()
+        } else {
+            WindowSwitcherManager.shared.stop()
+        }
     }
 
     @objc private func languageChanged(_ sender: NSPopUpButton) {

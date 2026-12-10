@@ -94,7 +94,8 @@ final class LocalizationManager {
             "settings.theme.dark": "Dark",
             "settings.language": "Language:",
             "settings.language.system": "System Default",
-            "settings.hotkey": "Hotkey:",
+            "settings.launcherHotkey": "Launcher Hotkey:",
+            "settings.windowSwitcher.enable": "Bring windows to front on Cmd+Tab",
             "settings.hotkey.hint": "Click to record",
             "settings.statusbar": "Status Bar:",
             "settings.statusbar.system": "System Default",
@@ -213,10 +214,28 @@ final class LocalizationManager {
             "menu.about": "About Keystarter",
             "menu.settings": "Settings...",
             "menu.checkUpdates": "Check for Updates...",
+            "menu.windowSwitcher": "Window Switcher",
             "menu.startAtLogin": "Start at Login",
             "menu.checkPermissions": "Check Permissions...",
+            "menu.checkHotkeys": "Check Hotkeys...",
             "menu.closeWindow": "Close Window",
             "menu.quit": "Quit Keystarter",
+
+            // Setup Wizard
+            "setup.step.hotkeyLauncher": "Step 1 of 4: Launcher Hotkey",
+            "setup.step.hotkeyLauncher.desc": "Set a global hotkey to open Keystarter from anywhere.\n\nDefault: ⌘ Space",
+            "setup.step.accessibility": "Step 2 of 4: Accessibility",
+            "setup.step.accessibility.desc": "Keystarter needs Accessibility permission for global hotkeys.\n\nClick Next to open System Settings.",
+            "setup.step.automation": "Step 3 of 4: Automation",
+            "setup.step.automation.desc": "Keystarter needs Automation permission to save browser URLs.\n\nClick Next to open System Settings and enable Safari (and other browsers).",
+            "setup.step.done": "Step 4 of 4: Done",
+            "setup.step.done.desc": "Setup complete!\n\nYou can now use Keystarter.",
+
+            // Hotkey Conflict
+            "hotkeys.conflict.title": "Hotkey Conflicts Detected",
+            "hotkeys.conflict.message": "The following hotkeys may conflict with system shortcuts:",
+            "hotkeys.conflict.none": "No hotkey conflicts detected.",
+            "hotkeys.conflict.openSettings": "Open Keyboard Settings...",
 
             // Alerts
             "alert.clearHistory.title": "Clear Clipboard History?",
@@ -336,7 +355,8 @@ final class LocalizationManager {
             "settings.theme.dark": "深色",
             "settings.language": "语言：",
             "settings.language.system": "跟随系统",
-            "settings.hotkey": "快捷键：",
+            "settings.launcherHotkey": "启动器快捷键：",
+            "settings.windowSwitcher.enable": "Cmd+Tab 切换应用时自动将窗口前置",
             "settings.hotkey.hint": "点击录制",
             "settings.statusbar": "状态栏：",
             "settings.statusbar.system": "跟随系统",
@@ -451,10 +471,28 @@ final class LocalizationManager {
             "menu.about": "关于 Keystarter",
             "menu.settings": "设置...",
             "menu.checkUpdates": "检查更新...",
+            "menu.windowSwitcher": "窗口切换",
             "menu.startAtLogin": "登录时启动",
             "menu.checkPermissions": "检查权限...",
+            "menu.checkHotkeys": "检查快捷键...",
             "menu.closeWindow": "关闭窗口",
             "menu.quit": "退出 Keystarter",
+
+            // Setup Wizard
+            "setup.step.hotkeyLauncher": "第 1/4 步：启动器快捷键",
+            "setup.step.hotkeyLauncher.desc": "设置全局快捷键以从任何位置打开 Keystarter。\n\n默认：⌘ Space",
+            "setup.step.accessibility": "第 2/4 步：辅助功能",
+            "setup.step.accessibility.desc": "Keystarter 需要辅助功能权限才能使用全局快捷键。\n\n点击下一步打开系统设置。",
+            "setup.step.automation": "第 3/4 步：自动化",
+            "setup.step.automation.desc": "Keystarter 需要自动化权限来保存浏览器 URL。\n\n点击下一步打开系统设置并启用 Safari（及其他浏览器）。",
+            "setup.step.done": "第 4/4 步：完成",
+            "setup.step.done.desc": "设置完成！\n\n您现在可以使用 Keystarter 了。",
+
+            // Hotkey Conflict
+            "hotkeys.conflict.title": "检测到快捷键冲突",
+            "hotkeys.conflict.message": "以下快捷键可能与系统快捷键冲突：",
+            "hotkeys.conflict.none": "未检测到快捷键冲突。",
+            "hotkeys.conflict.openSettings": "打开键盘设置...",
 
             // Alerts
             "alert.clearHistory.title": "清空剪切板历史？",
@@ -574,7 +612,8 @@ final class LocalizationManager {
             "settings.theme.dark": "深色",
             "settings.language": "語言：",
             "settings.language.system": "跟隨系統",
-            "settings.hotkey": "快速鍵：",
+            "settings.launcherHotkey": "啟動器快速鍵：",
+            "settings.windowSwitcher.enable": "Cmd+Tab 切換應用程式時自動將視窗前置",
             "settings.hotkey.hint": "點擊錄製",
             "settings.statusbar": "狀態列：",
             "settings.statusbar.system": "跟隨系統",
@@ -676,10 +715,28 @@ final class LocalizationManager {
             "menu.about": "關於 Keystarter",
             "menu.settings": "設定...",
             "menu.checkUpdates": "檢查更新...",
+            "menu.windowSwitcher": "視窗切換",
             "menu.startAtLogin": "登入時啟動",
             "menu.checkPermissions": "檢查權限...",
+            "menu.checkHotkeys": "檢查快速鍵...",
             "menu.closeWindow": "關閉視窗",
             "menu.quit": "結束 Keystarter",
+
+            // Setup Wizard
+            "setup.step.hotkeyLauncher": "第 1/4 步：啟動器快速鍵",
+            "setup.step.hotkeyLauncher.desc": "設定全域快速鍵以從任何位置開啟 Keystarter。\n\n預設：⌘ Space",
+            "setup.step.accessibility": "第 2/4 步：輔助功能",
+            "setup.step.accessibility.desc": "Keystarter 需要輔助功能權限才能使用全域快速鍵。\n\n點擊下一步開啟系統設定。",
+            "setup.step.automation": "第 3/4 步：自動化",
+            "setup.step.automation.desc": "Keystarter 需要自動化權限來儲存瀏覽器 URL。\n\n點擊下一步開啟系統設定並啟用 Safari（及其他瀏覽器）。",
+            "setup.step.done": "第 4/4 步：完成",
+            "setup.step.done.desc": "設定完成！\n\n您現在可以使用 Keystarter 了。",
+
+            // Hotkey Conflict
+            "hotkeys.conflict.title": "檢測到快速鍵衝突",
+            "hotkeys.conflict.message": "以下快速鍵可能與系統快速鍵衝突：",
+            "hotkeys.conflict.none": "未檢測到快速鍵衝突。",
+            "hotkeys.conflict.openSettings": "開啟鍵盤設定...",
 
             // Alerts
             "alert.clearHistory.title": "清空剪貼簿歷史？",

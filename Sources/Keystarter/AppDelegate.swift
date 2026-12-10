@@ -142,6 +142,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        // Start window switcher if enabled
+        let windowSwitcherEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
+        if windowSwitcherEnabled {
+            WindowSwitcherManager.shared.start()
+        }
+
         // Show setup wizard on first launch
         if PermissionManager.shared.isFirstLaunch {
             showSetupWizard()
@@ -269,6 +275,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             keyEquivalent: " "
         )
 
+        appMenu.addItem(NSMenuItem.separator())
+
         // Monitor toggle
         let monitorEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         let monitorItem = NSMenuItem(
@@ -291,6 +299,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         clipboardItem.state = clipboardEnabled ? .on : .off
         appMenu.addItem(clipboardItem)
 
+        // Window Switcher toggle
+        let windowSwitcherEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
+        let windowSwitcherItem = NSMenuItem(
+            title: L("menu.windowSwitcher"),
+            action: #selector(toggleWindowSwitcherFromMenu),
+            keyEquivalent: ""
+        )
+        windowSwitcherItem.target = self
+        windowSwitcherItem.state = windowSwitcherEnabled ? .on : .off
+        appMenu.addItem(windowSwitcherItem)
+
         // Start at Login toggle
         let startAtLogin = UserDefaults.standard.bool(forKey: "startAtLogin")
         let loginItem = NSMenuItem(
@@ -311,6 +330,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appMenu.addItem(
             withTitle: L("menu.checkPermissions"),
             action: #selector(checkPermissionsFromMenu),
+            keyEquivalent: ""
+        )
+        appMenu.addItem(
+            withTitle: L("menu.checkHotkeys"),
+            action: #selector(checkHotkeys),
             keyEquivalent: ""
         )
         appMenu.addItem(NSMenuItem.separator())
@@ -356,6 +380,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func checkPermissionsFromMenu() {
         launcherWindow?.hide()  // Hide launcher first
         showPermissionsStatus()
+    }
+
+    @objc func checkHotkeys() {
+        launcherWindow?.hide()
+
+        // Check for common hotkey conflicts
+        var conflicts: [String] = []
+
+        // Check launcher hotkey (Cmd+Space conflicts with Spotlight)
+        if launcherKeyCode == 49 && launcherModifiers == .command {
+            // Check if Spotlight (Cmd+Space) is actually enabled in system
+            if isSystemHotkeyEnabled(id: 64) {
+                conflicts.append("⌘ Space (Launcher) - conflicts with Spotlight")
+            }
+        }
+
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+
+        if conflicts.isEmpty {
+            alert.messageText = L("hotkeys.conflict.none")
+        } else {
+            alert.messageText = L("hotkeys.conflict.title")
+            alert.informativeText = L("hotkeys.conflict.message") + "\n\n" + conflicts.joined(separator: "\n")
+        }
+
+        alert.addButton(withTitle: L("hotkeys.conflict.openSettings"))
+        alert.addButton(withTitle: L("alert.cancel"))
+
+        if alert.runModal() == .alertFirstButtonReturn {
+            // Open Keyboard settings
+            if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension") {
+                NSWorkspace.shared.open(url)
+            }
+        }
+    }
+
+    /// Check if a system symbolic hotkey is enabled.
+    /// Known IDs:
+    /// - 60: Ctrl+Space (Select the previous input source)
+    /// - 61: Ctrl+Option+Space (Select next input source in input menu)
+    /// - 64: Cmd+Space (Show Spotlight search results)
+    /// - 65: Cmd+Option+Space (Show Finder search window)
+    private func isSystemHotkeyEnabled(id: Int) -> Bool {
+        let plistPath = NSString(string: "~/Library/Preferences/com.apple.symbolichotkeys.plist").expandingTildeInPath
+        guard let plistData = FileManager.default.contents(atPath: plistPath),
+              let plist = try? PropertyListSerialization.propertyList(from: plistData, options: [], format: nil) as? [String: Any],
+              let hotkeys = plist["AppleSymbolicHotKeys"] as? [String: Any],
+              let hotkey = hotkeys[String(id)] as? [String: Any],
+              let enabled = hotkey["enabled"] as? Bool else {
+            return false
+        }
+        return enabled
     }
 
     private func showPermissionsStatus() {
@@ -526,6 +603,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ClipboardManager.shared.start()
         } else {
             ClipboardManager.shared.stop()
+        }
+    }
+
+    @objc private func toggleWindowSwitcherFromMenu(_ sender: NSMenuItem) {
+        let currentEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
+        let newEnabled = !currentEnabled
+        UserDefaults.standard.set(newEnabled, forKey: "windowSwitcher.enabled")
+        sender.state = newEnabled ? .on : .off
+        if newEnabled {
+            WindowSwitcherManager.shared.start()
+        } else {
+            WindowSwitcherManager.shared.stop()
         }
     }
 

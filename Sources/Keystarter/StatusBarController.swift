@@ -69,6 +69,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     private var monitorMenuItem: NSMenuItem?
     private var clipboardMenuItem: NSMenuItem?
+    private var windowSwitcherMenuItem: NSMenuItem?
     private var loginItemMenuItem: NSMenuItem?
 
     private func setupMenu() {
@@ -108,6 +109,17 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         clipboardMenuItem?.state = clipboardEnabled ? .on : .off
         menu.addItem(clipboardMenuItem!)
 
+        // Window Switcher toggle
+        let windowSwitcherEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
+        windowSwitcherMenuItem = NSMenuItem(
+            title: L("menu.windowSwitcher"),
+            action: #selector(toggleWindowSwitcher),
+            keyEquivalent: ""
+        )
+        windowSwitcherMenuItem?.target = self
+        windowSwitcherMenuItem?.state = windowSwitcherEnabled ? .on : .off
+        menu.addItem(windowSwitcherMenuItem!)
+
         // Start at Login toggle
         let startAtLogin = UserDefaults.standard.bool(forKey: "startAtLogin")
         loginItemMenuItem = NSMenuItem(
@@ -138,6 +150,17 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         )
         permissionsItem.target = self
         menu.addItem(permissionsItem)
+
+        // Check Hotkeys
+        let hotkeysItem = NSMenuItem(
+            title: L("menu.checkHotkeys"),
+            action: #selector(checkHotkeys),
+            keyEquivalent: ""
+        )
+        hotkeysItem.target = self
+        menu.addItem(hotkeysItem)
+
+        menu.addItem(NSMenuItem.separator())
 
         // Settings
         let settingsItem = NSMenuItem(
@@ -182,9 +205,11 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         // Refresh check state from UserDefaults
         let monitorEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         let clipboardEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
+        let windowSwitcherEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
         let startAtLogin = UserDefaults.standard.bool(forKey: "startAtLogin")
         monitorMenuItem?.state = monitorEnabled ? .on : .off
         clipboardMenuItem?.state = clipboardEnabled ? .on : .off
+        windowSwitcherMenuItem?.state = windowSwitcherEnabled ? .on : .off
         loginItemMenuItem?.state = startAtLogin ? .on : .off
     }
 
@@ -220,6 +245,19 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         }
     }
 
+    @objc private func toggleWindowSwitcher(_ sender: NSMenuItem) {
+        let currentEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
+        let newEnabled = !currentEnabled
+        UserDefaults.standard.set(newEnabled, forKey: "windowSwitcher.enabled")
+        sender.state = newEnabled ? .on : .off
+        windowSwitcherMenuItem?.state = sender.state
+        if newEnabled {
+            WindowSwitcherManager.shared.start()
+        } else {
+            WindowSwitcherManager.shared.stop()
+        }
+    }
+
     @objc private func toggleLoginItem(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.bool(forKey: "startAtLogin")
         let newEnabled = !currentEnabled
@@ -238,6 +276,11 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func checkPermissions() {
         (NSApp.delegate as? AppDelegate)?.hideLauncher()  // Hide launcher first
         showPermissionsStatus()
+    }
+
+    @objc private func checkHotkeys() {
+        (NSApp.delegate as? AppDelegate)?.hideLauncher()
+        (NSApp.delegate as? AppDelegate)?.checkHotkeys()
     }
 
     private func showPermissionsStatus() {
