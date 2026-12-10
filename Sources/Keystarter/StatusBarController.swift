@@ -67,6 +67,16 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         }
     }
 
+    /// Update Window Switcher menu item state.
+    func updateWindowSwitcherState(enabled: Bool) {
+        windowSwitcherMenuItem?.state = enabled ? .on : .off
+    }
+
+    /// Update Login Item menu item state.
+    func updateLoginItemState(enabled: Bool) {
+        loginItemMenuItem?.state = enabled ? .on : .off
+    }
+
     private var monitorMenuItem: NSMenuItem?
     private var clipboardMenuItem: NSMenuItem?
     private var windowSwitcherMenuItem: NSMenuItem?
@@ -248,22 +258,13 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func toggleWindowSwitcher(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
         let newEnabled = !currentEnabled
-        UserDefaults.standard.set(newEnabled, forKey: "windowSwitcher.enabled")
-        sender.state = newEnabled ? .on : .off
-        windowSwitcherMenuItem?.state = sender.state
-        if newEnabled {
-            WindowSwitcherManager.shared.start()
-        } else {
-            WindowSwitcherManager.shared.stop()
-        }
+        (NSApp.delegate as? AppDelegate)?.updateWindowSwitcherState(enabled: newEnabled)
     }
 
     @objc private func toggleLoginItem(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.bool(forKey: "startAtLogin")
         let newEnabled = !currentEnabled
-        PermissionManager.shared.setLoginItem(enabled: newEnabled)
-        sender.state = newEnabled ? .on : .off
-        loginItemMenuItem?.state = sender.state
+        (NSApp.delegate as? AppDelegate)?.updateLoginItemState(enabled: newEnabled)
     }
 
     @objc private func checkUpdates() {

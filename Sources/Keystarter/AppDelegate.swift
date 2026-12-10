@@ -13,6 +13,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var isIndexReady = false
     private var browserGrantButtons: [NSButton: String] = [:]
 
+    // Menu item references for state sync
+    private var windowSwitcherMenuItem: NSMenuItem?
+    private var loginItemMenuItem: NSMenuItem?
+
     // Hotkey key codes for tracking
     private var launcherKeyCode: UInt16 = 49
     private var launcherModifiers: NSEvent.ModifierFlags = .command
@@ -309,6 +313,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowSwitcherItem.target = self
         windowSwitcherItem.state = windowSwitcherEnabled ? .on : .off
         appMenu.addItem(windowSwitcherItem)
+        self.windowSwitcherMenuItem = windowSwitcherItem
 
         // Start at Login toggle
         let startAtLogin = UserDefaults.standard.bool(forKey: "startAtLogin")
@@ -320,6 +325,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loginItem.target = self
         loginItem.state = startAtLogin ? .on : .off
         appMenu.addItem(loginItem)
+        self.loginItemMenuItem = loginItem
 
         appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(
@@ -609,9 +615,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleWindowSwitcherFromMenu(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
         let newEnabled = !currentEnabled
-        UserDefaults.standard.set(newEnabled, forKey: "windowSwitcher.enabled")
-        sender.state = newEnabled ? .on : .off
-        if newEnabled {
+        updateWindowSwitcherState(enabled: newEnabled)
+    }
+
+    /// Update Window Switcher state across all UI components
+    func updateWindowSwitcherState(enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "windowSwitcher.enabled")
+
+        // Update system menu item
+        windowSwitcherMenuItem?.state = enabled ? .on : .off
+
+        // Update status bar menu item
+        statusBarController?.updateWindowSwitcherState(enabled: enabled)
+
+        // Update settings window checkbox
+        settingsWindow?.updateWindowSwitcherState(enabled: enabled)
+
+        // Start or stop the manager
+        if enabled {
             WindowSwitcherManager.shared.start()
         } else {
             WindowSwitcherManager.shared.stop()
@@ -621,8 +642,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleLoginItemFromMenu(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.bool(forKey: "startAtLogin")
         let newEnabled = !currentEnabled
-        PermissionManager.shared.setLoginItem(enabled: newEnabled)
-        sender.state = newEnabled ? .on : .off
+        updateLoginItemState(enabled: newEnabled)
+    }
+
+    /// Update Login Item state across all UI components
+    func updateLoginItemState(enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "startAtLogin")
+
+        // Update system menu item
+        loginItemMenuItem?.state = enabled ? .on : .off
+
+        // Update status bar menu item
+        statusBarController?.updateLoginItemState(enabled: enabled)
+
+        // Update settings window checkbox
+        settingsWindow?.updateLoginItemState(enabled: enabled)
+
+        // Actually set the login item
+        PermissionManager.shared.setLoginItem(enabled: enabled)
     }
 
     private func setupStatusBar() {

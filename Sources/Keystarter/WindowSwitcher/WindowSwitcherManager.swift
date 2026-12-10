@@ -10,6 +10,7 @@ final class WindowSwitcherManager {
     static let shared = WindowSwitcherManager()
 
     private var isActive = false
+    private var observer: NSObjectProtocol?
     private var lastActiveApp: NSRunningApplication?
 
     private init() {}
@@ -19,13 +20,14 @@ final class WindowSwitcherManager {
         guard !isActive else { return }
         isActive = true
 
-        // Monitor app activation changes
-        NSWorkspace.shared.notificationCenter.addObserver(
-            self,
-            selector: #selector(appDidActivate(_:)),
-            name: NSWorkspace.didActivateApplicationNotification,
-            object: nil
-        )
+        // Use block-based observer for reliable removal
+        observer = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            self?.appDidActivate(notification)
+        }
     }
 
     /// Stop monitoring.
@@ -33,14 +35,13 @@ final class WindowSwitcherManager {
         guard isActive else { return }
         isActive = false
 
-        NSWorkspace.shared.notificationCenter.removeObserver(
-            self,
-            name: NSWorkspace.didActivateApplicationNotification,
-            object: nil
-        )
+        if let observer = observer {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+            self.observer = nil
+        }
     }
 
-    @objc private func appDidActivate(_ notification: Notification) {
+    private func appDidActivate(_ notification: Notification) {
         guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
             return
         }

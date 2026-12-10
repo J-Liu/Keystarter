@@ -26,6 +26,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     private var hotkeyRecorder: HotkeyRecorderButton!
     private var clipboardHotkeyRecorder: HotkeyRecorderButton!
     private var readlaterHotkeyRecorder: HotkeyRecorderButton!
+    private var windowSwitcherCheckbox: NSButton!
+    private var loginCheckbox: NSButton!
     private var maxCountField: NSTextField!
     private var maxDaysField: NSTextField!
     private var opacityValueLabel: NSTextField!
@@ -192,7 +194,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(makeRow(label: L("settings.launcherHotkey"), control: hotkeyRecorder))
 
         // Row: Window Switcher
-        let windowSwitcherCheckbox = NSButton(checkboxWithTitle: L("settings.windowSwitcher.enable"), target: self, action: #selector(windowSwitcherToggled(_:)))
+        windowSwitcherCheckbox = NSButton(checkboxWithTitle: L("settings.windowSwitcher.enable"), target: self, action: #selector(windowSwitcherToggled(_:)))
         windowSwitcherCheckbox.state = (UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true) ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: windowSwitcherCheckbox))
 
@@ -254,7 +256,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(makeRow(label: L("settings.groupBy"), control: groupByPopup))
 
         // Row: Start at Login
-        let loginCheckbox = NSButton(checkboxWithTitle: L("settings.startAtLogin.checkbox"), target: self, action: #selector(loginItemChanged(_:)))
+        loginCheckbox = NSButton(checkboxWithTitle: L("settings.startAtLogin.checkbox"), target: self, action: #selector(loginItemChanged(_:)))
         loginCheckbox.state = UserDefaults.standard.bool(forKey: "startAtLogin") ? .on : .off
         stack.addArrangedSubview(makeRow(label: L("settings.startAtLogin"), control: loginCheckbox))
 
@@ -862,12 +864,12 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     @objc private func windowSwitcherToggled(_ sender: NSButton) {
         let enabled = sender.state == .on
-        UserDefaults.standard.set(enabled, forKey: "windowSwitcher.enabled")
-        if enabled {
-            WindowSwitcherManager.shared.start()
-        } else {
-            WindowSwitcherManager.shared.stop()
-        }
+        (NSApp.delegate as? AppDelegate)?.updateWindowSwitcherState(enabled: enabled)
+    }
+
+    /// Update Window Switcher checkbox state.
+    func updateWindowSwitcherState(enabled: Bool) {
+        windowSwitcherCheckbox?.state = enabled ? .on : .off
     }
 
     @objc private func languageChanged(_ sender: NSPopUpButton) {
