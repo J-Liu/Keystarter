@@ -77,6 +77,16 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         loginItemMenuItem?.state = enabled ? .on : .off
     }
 
+    /// Update Monitor menu item state.
+    func updateMonitorState(enabled: Bool) {
+        monitorMenuItem?.state = enabled ? .on : .off
+    }
+
+    /// Update Clipboard menu item state.
+    func updateClipboardState(enabled: Bool) {
+        clipboardMenuItem?.state = enabled ? .on : .off
+    }
+
     private var monitorMenuItem: NSMenuItem?
     private var clipboardMenuItem: NSMenuItem?
     private var windowSwitcherMenuItem: NSMenuItem?
@@ -232,27 +242,13 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func toggleMonitor(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         let newEnabled = !currentEnabled
-        UserDefaults.standard.set(newEnabled, forKey: "status.monitor.enabled")
-        sender.state = newEnabled ? .on : .off
-        monitorMenuItem?.state = sender.state
-        if newEnabled {
-            StatusItemController.shared.startMonitoring()
-        } else {
-            StatusItemController.shared.stopMonitoring()
-        }
+        (NSApp.delegate as? AppDelegate)?.updateMonitorState(enabled: newEnabled)
     }
 
     @objc private func toggleClipboard(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
         let newEnabled = !currentEnabled
-        UserDefaults.standard.set(newEnabled, forKey: "clipboard.enabled")
-        sender.state = newEnabled ? .on : .off
-        clipboardMenuItem?.state = sender.state
-        if newEnabled {
-            ClipboardManager.shared.start()
-        } else {
-            ClipboardManager.shared.stop()
-        }
+        (NSApp.delegate as? AppDelegate)?.updateClipboardState(enabled: newEnabled)
     }
 
     @objc private func toggleWindowSwitcher(_ sender: NSMenuItem) {

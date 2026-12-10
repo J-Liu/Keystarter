@@ -28,6 +28,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     private var readlaterHotkeyRecorder: HotkeyRecorderButton!
     private var windowSwitcherCheckbox: NSButton!
     private var loginCheckbox: NSButton!
+    private var monitorEnabledCheckbox: NSButton!
+    private var clipboardEnabledCheckbox: NSButton!
     private var maxCountField: NSTextField!
     private var maxDaysField: NSTextField!
     private var opacityValueLabel: NSTextField!
@@ -317,7 +319,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let stack = makeVerticalStack()
 
         // Row: Enable Monitor
-        let monitorEnabledCheckbox = NSButton(checkboxWithTitle: L("settings.monitor.enable"), target: self, action: #selector(monitorEnabledChanged(_:)))
+        monitorEnabledCheckbox = NSButton(checkboxWithTitle: L("settings.monitor.enable"), target: self, action: #selector(monitorEnabledChanged(_:)))
         let monitorEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         monitorEnabledCheckbox.state = monitorEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: monitorEnabledCheckbox))
@@ -410,7 +412,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let stack = makeVerticalStack()
 
         // Row: Enable Clipboard
-        let clipboardEnabledCheckbox = NSButton(checkboxWithTitle: L("settings.clipboard.enable"), target: self, action: #selector(clipboardEnabledChanged(_:)))
+        clipboardEnabledCheckbox = NSButton(checkboxWithTitle: L("settings.clipboard.enable"), target: self, action: #selector(clipboardEnabledChanged(_:)))
         let clipboardEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
         clipboardEnabledCheckbox.state = clipboardEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: clipboardEnabledCheckbox))
@@ -962,12 +964,12 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     @objc private func monitorEnabledChanged(_ sender: NSButton) {
         let enabled = sender.state == .on
-        UserDefaults.standard.set(enabled, forKey: "status.monitor.enabled")
-        if enabled {
-            StatusItemController.shared.startMonitoring()
-        } else {
-            StatusItemController.shared.stopMonitoring()
-        }
+        (NSApp.delegate as? AppDelegate)?.updateMonitorState(enabled: enabled)
+    }
+
+    /// Update Monitor checkbox state.
+    func updateMonitorState(enabled: Bool) {
+        monitorEnabledCheckbox?.state = enabled ? .on : .off
     }
 
     @objc private func cpuModuleChanged(_ sender: NSButton) {
@@ -1247,12 +1249,12 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     @objc private func clipboardEnabledChanged(_ sender: NSButton) {
         let enabled = sender.state == .on
-        UserDefaults.standard.set(enabled, forKey: "clipboard.enabled")
-        if enabled {
-            ClipboardManager.shared.start()
-        } else {
-            ClipboardManager.shared.stop()
-        }
+        (NSApp.delegate as? AppDelegate)?.updateClipboardState(enabled: enabled)
+    }
+
+    /// Update Clipboard checkbox state.
+    func updateClipboardState(enabled: Bool) {
+        clipboardEnabledCheckbox?.state = enabled ? .on : .off
     }
 
     @objc private func clearClipboardHistory() {

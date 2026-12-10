@@ -16,6 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // Menu item references for state sync
     private var windowSwitcherMenuItem: NSMenuItem?
     private var loginItemMenuItem: NSMenuItem?
+    private var monitorMenuItem: NSMenuItem?
+    private var clipboardMenuItem: NSMenuItem?
 
     // Hotkey key codes for tracking
     private var launcherKeyCode: UInt16 = 49
@@ -291,6 +293,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         monitorItem.target = self
         monitorItem.state = monitorEnabled ? .on : .off
         appMenu.addItem(monitorItem)
+        self.monitorMenuItem = monitorItem
 
         // Clipboard toggle
         let clipboardEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
@@ -302,6 +305,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         clipboardItem.target = self
         clipboardItem.state = clipboardEnabled ? .on : .off
         appMenu.addItem(clipboardItem)
+        self.clipboardMenuItem = clipboardItem
 
         // Window Switcher toggle
         let windowSwitcherEnabled = UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true
@@ -591,25 +595,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleMonitorFromMenu(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         let newEnabled = !currentEnabled
-        UserDefaults.standard.set(newEnabled, forKey: "status.monitor.enabled")
-        sender.state = newEnabled ? .on : .off
-        if newEnabled {
-            StatusItemController.shared.startMonitoring()
-        } else {
-            StatusItemController.shared.stopMonitoring()
-        }
+        updateMonitorState(enabled: newEnabled)
     }
 
     @objc private func toggleClipboardFromMenu(_ sender: NSMenuItem) {
         let currentEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
         let newEnabled = !currentEnabled
-        UserDefaults.standard.set(newEnabled, forKey: "clipboard.enabled")
-        sender.state = newEnabled ? .on : .off
-        if newEnabled {
-            ClipboardManager.shared.start()
-        } else {
-            ClipboardManager.shared.stop()
-        }
+        updateClipboardState(enabled: newEnabled)
     }
 
     @objc private func toggleWindowSwitcherFromMenu(_ sender: NSMenuItem) {
@@ -660,6 +652,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Actually set the login item
         PermissionManager.shared.setLoginItem(enabled: enabled)
+    }
+
+    /// Update Monitor state across all UI components
+    func updateMonitorState(enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "status.monitor.enabled")
+
+        // Update system menu item
+        monitorMenuItem?.state = enabled ? .on : .off
+
+        // Update status bar menu item
+        statusBarController?.updateMonitorState(enabled: enabled)
+
+        // Update settings window checkbox
+        settingsWindow?.updateMonitorState(enabled: enabled)
+
+        // Start or stop monitoring
+        if enabled {
+            StatusItemController.shared.startMonitoring()
+        } else {
+            StatusItemController.shared.stopMonitoring()
+        }
+    }
+
+    /// Update Clipboard state across all UI components
+    func updateClipboardState(enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "clipboard.enabled")
+
+        // Update system menu item
+        clipboardMenuItem?.state = enabled ? .on : .off
+
+        // Update status bar menu item
+        statusBarController?.updateClipboardState(enabled: enabled)
+
+        // Update settings window checkbox
+        settingsWindow?.updateClipboardState(enabled: enabled)
+
+        // Start or stop clipboard manager
+        if enabled {
+            ClipboardManager.shared.start()
+        } else {
+            ClipboardManager.shared.stop()
+        }
     }
 
     private func setupStatusBar() {
