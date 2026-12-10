@@ -946,8 +946,12 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     @objc private func loginItemChanged(_ sender: NSButton) {
         let enabled = sender.state == .on
-        UserDefaults.standard.set(enabled, forKey: "startAtLogin")
-        PermissionManager.shared.setLoginItem(enabled: enabled)
+        (NSApp.delegate as? AppDelegate)?.updateLoginItemState(enabled: enabled)
+    }
+
+    /// Update Login Item checkbox state.
+    func updateLoginItemState(enabled: Bool) {
+        loginCheckbox?.state = enabled ? .on : .off
     }
 
     @objc private func dockIconChanged(_ sender: NSButton) {
