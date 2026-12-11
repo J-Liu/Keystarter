@@ -162,7 +162,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             noteModifiers = NSEvent.ModifierFlags(rawValue: UInt(savedNoteModifiers))
         }
 
-        HotkeyManager.shared.register(keyCode: noteKeyCode, modifiers: noteModifiers) { [weak self] in
+        HotkeyManager.shared.register(keyCode: noteKeyCode, modifiers: noteModifiers) {
             DispatchQueue.main.async {
                 // Create new note or show existing notes
                 if NoteManager.shared.getOpenNoteWindows().isEmpty {

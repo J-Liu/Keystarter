@@ -33,7 +33,9 @@ final class NoteManager {
         for file in files where file.pathExtension == "txt" {
             let id = UUID(uuidString: file.deletingPathExtension().lastPathComponent) ?? UUID()
             let content = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
-            let title = content.split(separator: "\n").first.map(String.init) ?? "Untitled"
+            let firstLine = content.split(separator: "\n").first.map(String.init) ?? "Untitled"
+            // Truncate title to ~20 characters
+            let title = firstLine.count > 20 ? String(firstLine.prefix(20)) + "..." : firstLine
             let modifiedAt = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
 
             notes.append((id, title, content, modifiedAt))
@@ -143,5 +145,12 @@ final class NoteManager {
     /// Window was closed from within NoteWindow.
     func windowDidClose(id: UUID) {
         noteWindows.removeValue(forKey: id)
+    }
+
+    /// Update appearance of all open note windows.
+    func updateAllWindowsAppearance() {
+        for window in noteWindows.values {
+            window.updateAppearance()
+        }
     }
 }

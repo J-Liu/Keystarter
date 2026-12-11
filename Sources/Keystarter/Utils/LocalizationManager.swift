@@ -209,8 +209,10 @@ final class LocalizationManager {
             "notes.hotkey": "Hotkey:",
             "notes.font": "Font:",
             "notes.font.select": "Select...",
+            "notes.font.hint": "Click to change note font",
             "notes.color": "Color:",
             "notes.color.hint": "Click to change note background color",
+            "notes.reset": "Reset",
 
             // Automation Permission Dialog
             "automation.permission.title": "Permission Required",
@@ -478,8 +480,10 @@ final class LocalizationManager {
             "notes.hotkey": "快捷键：",
             "notes.font": "字体：",
             "notes.font.select": "选择...",
+            "notes.font.hint": "点击更改便签字体",
             "notes.color": "颜色：",
             "notes.color.hint": "点击更改便签背景颜色",
+            "notes.reset": "重置",
 
             // Automation Permission Dialog
             "automation.permission.title": "需要权限",
@@ -734,8 +738,10 @@ final class LocalizationManager {
             "notes.hotkey": "快速鍵：",
             "notes.font": "字體：",
             "notes.font.select": "選擇...",
+            "notes.font.hint": "點擊更改便籤字體",
             "notes.color": "顏色：",
             "notes.color.hint": "點擊更改便籤背景顏色",
+            "notes.reset": "重置",
 
             // Automation Permission Dialog
             "automation.permission.title": "需要權限",

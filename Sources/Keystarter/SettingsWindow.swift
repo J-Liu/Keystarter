@@ -33,7 +33,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     private var monitorEnabledCheckbox: NSButton!
     private var clipboardEnabledCheckbox: NSButton!
     private var notesEnabledCheckbox: NSButton!
-    private var notesFontField: NSTextField!
+    private var notesFontButton: NSButton!
     private var notesColorWell: NSColorWell!
     private var maxCountField: NSTextField!
     private var maxDaysField: NSTextField!
@@ -588,17 +588,13 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         fontRow.spacing = 8
 
         let font = NoteWindow.getNoteFont()
-        notesFontField = NSTextField()
-        notesFontField.stringValue = "\(font.fontName) - \(Int(font.pointSize))pt"
-        notesFontField.isEditable = false
-        notesFontField.isBezeled = true
-        notesFontField.bezelStyle = .roundedBezel
-        notesFontField.widthAnchor.constraint(equalToConstant: 200).isActive = true
-        fontRow.addArrangedSubview(notesFontField)
+        notesFontButton = NSButton(title: "\(font.fontName) - \(Int(font.pointSize))pt", target: self, action: #selector(selectNotesFont(_:)))
+        notesFontButton.bezelStyle = .rounded
+        fontRow.addArrangedSubview(notesFontButton)
 
-        let fontButton = NSButton(title: L("notes.font.select"), target: self, action: #selector(selectNotesFont(_:)))
-        fontButton.bezelStyle = .rounded
-        fontRow.addArrangedSubview(fontButton)
+        let fontLabel = NSTextField(labelWithString: L("notes.font.hint"))
+        fontLabel.textColor = .secondaryLabelColor
+        fontRow.addArrangedSubview(fontLabel)
 
         stack.addArrangedSubview(makeRow(label: L("notes.font"), control: fontRow))
 
@@ -617,6 +613,14 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let colorLabel = NSTextField(labelWithString: L("notes.color.hint"))
         colorLabel.textColor = .secondaryLabelColor
         colorRow.addArrangedSubview(colorLabel)
+
+        // Add Reset button to color panel
+        let colorResetButton = NSButton(title: L("notes.reset"), target: self, action: #selector(resetNotesColor(_:)))
+        colorResetButton.bezelStyle = .rounded
+        let colorAccessoryView = NSView(frame: NSRect(x: 0, y: 0, width: 80, height: 30))
+        colorResetButton.frame = NSRect(x: 0, y: 0, width: 70, height: 24)
+        colorAccessoryView.addSubview(colorResetButton)
+        NSColorPanel.shared.accessoryView = colorAccessoryView
 
         stack.addArrangedSubview(makeRow(label: L("notes.color"), control: colorRow))
 
@@ -644,14 +648,24 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         fontManager.target = self
         fontManager.action = #selector(fontManagerChanged(_:))
         fontManager.setSelectedFont(NoteWindow.getNoteFont(), isMultiple: false)
+
+        // Add Reset button to font panel
+        let resetButton = NSButton(title: L("notes.reset"), target: self, action: #selector(resetNotesFont(_:)))
+        resetButton.bezelStyle = .rounded
+        let accessoryView = NSView(frame: NSRect(x: 0, y: 0, width: 80, height: 30))
+        resetButton.frame = NSRect(x: 0, y: 0, width: 70, height: 24)
+        accessoryView.addSubview(resetButton)
+        NSFontPanel.shared.accessoryView = accessoryView
+
         NSFontPanel.shared.makeKeyAndOrderFront(nil)
     }
 
     @objc private func fontManagerChanged(_ sender: Any?) {
         let font = NSFontManager.shared.selectedFont ?? NoteWindow.getNoteFont()
-        notesFontField?.stringValue = "\(font.fontName) - \(Int(font.pointSize))pt"
+        notesFontButton?.title = "\(font.fontName) - \(Int(font.pointSize))pt"
         UserDefaults.standard.set(font.fontName, forKey: "note.fontName")
         UserDefaults.standard.set(Double(font.pointSize), forKey: "note.fontSize")
+        NoteManager.shared.updateAllWindowsAppearance()
     }
 
     @objc private func notesColorChanged(_ sender: NSColorWell) {
@@ -659,6 +673,22 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         if let colorData = try? NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: false) {
             UserDefaults.standard.set(colorData, forKey: "note.color")
         }
+        NoteManager.shared.updateAllWindowsAppearance()
+    }
+
+    @objc private func resetNotesFont(_ sender: NSButton) {
+        UserDefaults.standard.removeObject(forKey: "note.fontName")
+        UserDefaults.standard.removeObject(forKey: "note.fontSize")
+        let font = NoteWindow.getNoteFont()
+        notesFontButton?.title = "\(font.fontName) - \(Int(font.pointSize))pt"
+        NSFontManager.shared.setSelectedFont(font, isMultiple: false)
+        NoteManager.shared.updateAllWindowsAppearance()
+    }
+
+    @objc private func resetNotesColor(_ sender: NSButton) {
+        UserDefaults.standard.removeObject(forKey: "note.color")
+        notesColorWell?.color = NoteWindow.defaultColor
+        NoteManager.shared.updateAllWindowsAppearance()
     }
 
     /// Update Notes checkbox state.

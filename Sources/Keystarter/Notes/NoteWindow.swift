@@ -8,6 +8,9 @@ final class NoteWindow: NSPanel {
 
     private let noteId: UUID
     private var textView: NSTextView!
+    private var containerView: DraggableView!
+    private var dragHandle: DragHandleView!
+    private var scrollView: DraggableScrollView!
     private var saveTimer: Timer?
     private var isDeleted = false
 
@@ -57,8 +60,8 @@ final class NoteWindow: NSPanel {
     override var canBecomeMain: Bool { true }
 
     private func setupViews() {
-        let color = NoteWindow.defaultColor
-        let handleColor = NoteWindow.handleColor
+        let color = NoteWindow.getNoteColor()
+        let handleColor = NoteWindow.getHandleColor()
         let font = NoteWindow.getNoteFont()
 
         let windowWidth = frame.width
@@ -66,20 +69,20 @@ final class NoteWindow: NSPanel {
         let titlebarHeight: CGFloat = 34
 
         // Main container - allows window dragging
-        let containerView = DraggableView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight))
+        containerView = DraggableView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight))
         containerView.autoresizingMask = [.width, .height]
         containerView.wantsLayer = true
         containerView.layer?.backgroundColor = color.cgColor
 
         // Top drag handle (titlebar area) - darker, can drag
-        let dragHandle = DragHandleView(frame: NSRect(x: 0, y: windowHeight - titlebarHeight, width: windowWidth, height: titlebarHeight))
+        dragHandle = DragHandleView(frame: NSRect(x: 0, y: windowHeight - titlebarHeight, width: windowWidth, height: titlebarHeight))
         dragHandle.autoresizingMask = [.width, .minYMargin]
         dragHandle.wantsLayer = true
         dragHandle.layer?.backgroundColor = handleColor.cgColor
         containerView.addSubview(dragHandle)
 
         // Scroll view below titlebar - allows window dragging in empty areas
-        let scrollView = DraggableScrollView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight - titlebarHeight))
+        scrollView = DraggableScrollView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight - titlebarHeight))
         scrollView.hasVerticalScroller = true
         scrollView.borderType = .noBorder
         scrollView.drawsBackground = true
@@ -128,6 +131,29 @@ final class NoteWindow: NSPanel {
             return font
         }
         return .systemFont(ofSize: size)
+    }
+
+    static func getHandleColor() -> NSColor {
+        let color = getNoteColor()
+        // Darken the note color for handle
+        return NSColor(red: max(color.redComponent - 0.12, 0),
+                       green: max(color.greenComponent - 0.14, 0),
+                       blue: max(color.blueComponent - 0.25, 0),
+                       alpha: 1.0)
+    }
+
+    /// Update appearance when settings change.
+    func updateAppearance() {
+        let color = NoteWindow.getNoteColor()
+        let handleColor = NoteWindow.getHandleColor()
+        let font = NoteWindow.getNoteFont()
+
+        containerView.layer?.backgroundColor = color.cgColor
+        dragHandle.layer?.backgroundColor = handleColor.cgColor
+        scrollView.backgroundColor = color
+        textView.backgroundColor = color
+        textView.font = font
+        backgroundColor = color
     }
 
     private func loadContent() {
