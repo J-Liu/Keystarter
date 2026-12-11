@@ -21,15 +21,20 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     private var monitorTab: NSView!
     private var clipboardTab: NSView!
     private var readlaterTab: NSView!
+    private var notesTab: NSView!
     private var advancedTab: NSView!
     private var aboutTab: NSView!
     private var hotkeyRecorder: HotkeyRecorderButton!
     private var clipboardHotkeyRecorder: HotkeyRecorderButton!
     private var readlaterHotkeyRecorder: HotkeyRecorderButton!
+    private var notesHotkeyRecorder: HotkeyRecorderButton!
     private var windowSwitcherCheckbox: NSButton!
     private var loginCheckbox: NSButton!
     private var monitorEnabledCheckbox: NSButton!
     private var clipboardEnabledCheckbox: NSButton!
+    private var notesEnabledCheckbox: NSButton!
+    private var notesFontField: NSTextField!
+    private var notesColorWell: NSColorWell!
     private var maxCountField: NSTextField!
     private var maxDaysField: NSTextField!
     private var opacityValueLabel: NSTextField!
@@ -93,6 +98,12 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         readlaterItem.label = L("settings.tab.readlater")
         readlaterItem.view = readlaterTab
         tabView.addTabViewItem(readlaterItem)
+
+        notesTab = createNotesTab()
+        let notesItem = NSTabViewItem(identifier: "notes")
+        notesItem.label = L("settings.tab.notes")
+        notesItem.view = notesTab
+        tabView.addTabViewItem(notesItem)
 
         advancedTab = createAdvancedTab()
         let advancedItem = NSTabViewItem(identifier: "advanced")
@@ -544,6 +555,117 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         UserDefaults.standard.set(enabled, forKey: "readlater.autoDelete")
     }
 
+    // MARK: - Notes Tab
+
+    private func createNotesTab() -> NSView {
+        let stack = makeVerticalStack()
+
+        // Row: Enable Notes
+        let notesEnabled = UserDefaults.standard.object(forKey: "notes.enabled") as? Bool ?? true
+        notesEnabledCheckbox = NSButton(checkboxWithTitle: L("notes.enabled"), target: self, action: #selector(notesEnabledChanged(_:)))
+        notesEnabledCheckbox.state = notesEnabled ? .on : .off
+        stack.addArrangedSubview(makeRow(label: "", control: notesEnabledCheckbox))
+
+        // Row: Hotkey
+        notesHotkeyRecorder = HotkeyRecorderButton()
+        notesHotkeyRecorder.onKeyRecorded = { [weak self] recorder in
+            self?.notesHotkeyChanged(recorder: recorder)
+            recorder.window?.makeFirstResponder(nil)
+        }
+        let savedKeyCode = UserDefaults.standard.integer(forKey: "notes.hotkey.keyCode")
+        let savedModifiers = UserDefaults.standard.integer(forKey: "notes.hotkey.modifiers")
+        if savedKeyCode > 0 {
+            notesHotkeyRecorder.setShortcut(keyCode: UInt16(savedKeyCode), modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
+        } else {
+            // Default: Cmd+Option+N (keyCode 45)
+            notesHotkeyRecorder.setShortcut(keyCode: UInt16(45), modifiers: [.command, .option])
+        }
+        stack.addArrangedSubview(makeRow(label: L("notes.hotkey"), control: notesHotkeyRecorder))
+
+        // Row: Font
+        let fontRow = NSStackView()
+        fontRow.orientation = .horizontal
+        fontRow.spacing = 8
+
+        let font = NoteWindow.getNoteFont()
+        notesFontField = NSTextField()
+        notesFontField.stringValue = "\(font.fontName) - \(Int(font.pointSize))pt"
+        notesFontField.isEditable = false
+        notesFontField.isBezeled = true
+        notesFontField.bezelStyle = .roundedBezel
+        notesFontField.widthAnchor.constraint(equalToConstant: 200).isActive = true
+        fontRow.addArrangedSubview(notesFontField)
+
+        let fontButton = NSButton(title: L("notes.font.select"), target: self, action: #selector(selectNotesFont(_:)))
+        fontButton.bezelStyle = .rounded
+        fontRow.addArrangedSubview(fontButton)
+
+        stack.addArrangedSubview(makeRow(label: L("notes.font"), control: fontRow))
+
+        // Row: Color
+        let colorRow = NSStackView()
+        colorRow.orientation = .horizontal
+        colorRow.spacing = 8
+
+        notesColorWell = NSColorWell()
+        notesColorWell.color = NoteWindow.getNoteColor()
+        notesColorWell.target = self
+        notesColorWell.action = #selector(notesColorChanged(_:))
+        notesColorWell.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        colorRow.addArrangedSubview(notesColorWell)
+
+        let colorLabel = NSTextField(labelWithString: L("notes.color.hint"))
+        colorLabel.textColor = .secondaryLabelColor
+        colorRow.addArrangedSubview(colorLabel)
+
+        stack.addArrangedSubview(makeRow(label: L("notes.color"), control: colorRow))
+
+        return wrapInTopAlignedContainer(stack)
+    }
+
+    @objc private func notesEnabledChanged(_ sender: NSButton) {
+        let enabled = sender.state == .on
+        UserDefaults.standard.set(enabled, forKey: "notes.enabled")
+        (NSApp.delegate as? AppDelegate)?.updateNotesEnabled(enabled)
+    }
+
+    @objc private func notesHotkeyChanged(recorder: HotkeyRecorderButton) {
+        let keyCode = recorder.keyCode
+        let modifiers = recorder.modifiers
+
+        (NSApp.delegate as? AppDelegate)?.updateNotesHotkey(keyCode: keyCode, modifiers: modifiers)
+
+        UserDefaults.standard.set(Int(keyCode), forKey: "notes.hotkey.keyCode")
+        UserDefaults.standard.set(Int(modifiers.rawValue), forKey: "notes.hotkey.modifiers")
+    }
+
+    @objc private func selectNotesFont(_ sender: NSButton) {
+        let fontManager = NSFontManager.shared
+        fontManager.target = self
+        fontManager.action = #selector(fontManagerChanged(_:))
+        fontManager.setSelectedFont(NoteWindow.getNoteFont(), isMultiple: false)
+        NSFontPanel.shared.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func fontManagerChanged(_ sender: Any?) {
+        let font = NSFontManager.shared.selectedFont ?? NoteWindow.getNoteFont()
+        notesFontField?.stringValue = "\(font.fontName) - \(Int(font.pointSize))pt"
+        UserDefaults.standard.set(font.fontName, forKey: "note.fontName")
+        UserDefaults.standard.set(Double(font.pointSize), forKey: "note.fontSize")
+    }
+
+    @objc private func notesColorChanged(_ sender: NSColorWell) {
+        let color = sender.color
+        if let colorData = try? NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: false) {
+            UserDefaults.standard.set(colorData, forKey: "note.color")
+        }
+    }
+
+    /// Update Notes checkbox state.
+    func updateNotesEnabled(enabled: Bool) {
+        notesEnabledCheckbox?.state = enabled ? .on : .off
+    }
+
     // MARK: - Advanced Tab
 
     private func createAdvancedTab() -> NSView {
@@ -908,6 +1030,12 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         readlaterItem.label = L("settings.tab.readlater")
         readlaterItem.view = readlaterTab
         tabView.addTabViewItem(readlaterItem)
+
+        notesTab = createNotesTab()
+        let notesItem = NSTabViewItem(identifier: "notes")
+        notesItem.label = L("settings.tab.notes")
+        notesItem.view = notesTab
+        tabView.addTabViewItem(notesItem)
 
         advancedTab = createAdvancedTab()
         let advancedItem = NSTabViewItem(identifier: "advanced")

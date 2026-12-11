@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var loginItemMenuItem: NSMenuItem?
     private var monitorMenuItem: NSMenuItem?
     private var clipboardMenuItem: NSMenuItem?
+    private var notesMenuItem: NSMenuItem?
 
     // Hotkey key codes for tracking
     private var launcherKeyCode: UInt16 = 49
@@ -26,6 +27,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var clipboardModifiers: NSEvent.ModifierFlags = [.command, .shift]
     private var readlaterKeyCode: UInt16 = 1
     private var readlaterModifiers: NSEvent.ModifierFlags = [.command, .option]
+    private var noteKeyCode: UInt16 = 45 // N
+    private var noteModifiers: NSEvent.ModifierFlags = [.command, .option]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupMenu()
@@ -65,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PluginManager.shared.register(ConvertPlugin())
         PluginManager.shared.register(StockPlugin())
         PluginManager.shared.register(ReadLaterPlugin())
+        PluginManager.shared.register(NotePlugin())
 
         // Load Alfred workflows
         AlfredWorkflowManager.shared.loadAll()
@@ -144,6 +148,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
                         UNUserNotificationCenter.current().add(request)
                     }
+                }
+            }
+        }
+
+        // Register note hotkey with saved or default settings
+        let savedNoteKeyCode = UserDefaults.standard.integer(forKey: "note.hotkey.keyCode")
+        let savedNoteModifiers = UserDefaults.standard.integer(forKey: "note.hotkey.modifiers")
+        if savedNoteKeyCode > 0 {
+            noteKeyCode = UInt16(savedNoteKeyCode)
+        }
+        if savedNoteModifiers > 0 {
+            noteModifiers = NSEvent.ModifierFlags(rawValue: UInt(savedNoteModifiers))
+        }
+
+        HotkeyManager.shared.register(keyCode: noteKeyCode, modifiers: noteModifiers) { [weak self] in
+            DispatchQueue.main.async {
+                // Create new note or show existing notes
+                if NoteManager.shared.getOpenNoteWindows().isEmpty {
+                    NoteManager.shared.createNewNote()
+                } else {
+                    // Bring first note window to front
+                    NoteManager.shared.getOpenNoteWindows().first?.show()
                 }
             }
         }
@@ -330,6 +356,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         loginItem.state = startAtLogin ? .on : .off
         appMenu.addItem(loginItem)
         self.loginItemMenuItem = loginItem
+
+        // Notes submenu
+        let notesItem = NSMenuItem(
+            title: L("menu.notes"),
+            action: nil,
+            keyEquivalent: ""
+        )
+        let notesSubmenu = NSMenu()
+        notesSubmenu.addItem(NSMenuItem(title: L("menu.notes.new"), action: #selector(createNewNote), keyEquivalent: "n"))
+        notesSubmenu.addItem(NSMenuItem.separator())
+        // Add existing notes as items
+        updateNotesSubmenu(notesSubmenu)
+        notesItem.submenu = notesSubmenu
+        appMenu.addItem(notesItem)
+        self.notesMenuItem = notesItem
 
         appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(
@@ -694,6 +735,80 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             ClipboardManager.shared.stop()
         }
+    }
+
+    // MARK: - Notes
+
+    func updateNotesEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "notes.enabled")
+
+        // Update status bar menu item
+        statusBarController?.updateNotesEnabled(enabled)
+
+        // Update settings window checkbox
+        settingsWindow?.updateNotesEnabled(enabled: enabled)
+
+        // Update system menu notes item
+        notesMenuItem?.isEnabled = enabled
+        NSApp.mainMenu?.update()
+    }
+
+    func updateNotesHotkey(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) {
+        noteKeyCode = keyCode
+        noteModifiers = modifiers
+        HotkeyManager.shared.register(keyCode: keyCode, modifiers: modifiers) { [weak self] in
+            self?.createNewNote()
+        }
+    }
+
+    @objc func createNewNote() {
+        launcherWindow?.hide()
+        NoteManager.shared.createNewNote()
+    }
+
+    @objc func openNoteFromMenu(_ sender: NSMenuItem) {
+        launcherWindow?.hide()
+        guard let id = sender.representedObject as? UUID else { return }
+        NoteManager.shared.openNote(id: id)
+    }
+
+    /// Update the notes submenu with current notes.
+    func updateNotesSubmenu(_ submenu: NSMenu) {
+        // Remove old note items (keep first 2 items: New + separator)
+        while submenu.items.count > 2 {
+            submenu.removeItem(at: 2)
+        }
+
+        // Add current notes
+        let notes = NoteManager.shared.getAllNotes()
+        for note in notes {
+            let item = NSMenuItem(title: note.title, action: #selector(openNoteFromMenu(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = note.id
+            submenu.addItem(item)
+        }
+
+        if notes.isEmpty {
+            let emptyItem = NSMenuItem(title: L("menu.notes.empty"), action: nil, keyEquivalent: "")
+            emptyItem.isEnabled = false
+            submenu.addItem(emptyItem)
+        }
+    }
+
+    /// Refresh notes submenu in both system menu and status bar menu.
+    func refreshNotesMenus() {
+        // Update system menu
+        if let mainMenu = NSApp.mainMenu,
+           let appMenu = mainMenu.items.first?.submenu {
+            for item in appMenu.items {
+                if item.title == L("menu.notes"), let submenu = item.submenu {
+                    updateNotesSubmenu(submenu)
+                }
+            }
+        }
+
+        // Update status bar menu
+        statusBarController?.refreshNotesSubmenu()
     }
 
     private func setupStatusBar() {

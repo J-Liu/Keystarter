@@ -19,6 +19,20 @@ struct LaunchItem {
     let path: String
     let type: ItemType
     let category: String?
+    /// Optional identifier for plugin items.
+    let identifier: String?
+
+    init(name: String, path: String, type: ItemType, category: String? = nil, identifier: String? = nil,
+         pluginAction: (() -> Void)? = nil, pluginIcon: NSImage? = nil, detailText: String? = nil) {
+        self.name = name
+        self.path = path
+        self.type = type
+        self.category = category
+        self.identifier = identifier
+        self.pluginAction = pluginAction
+        self.pluginIcon = pluginIcon
+        self.detailText = detailText
+    }
 
     /// Optional action for plugin results. If set, overrides default execute().
     var pluginAction: (() -> Void)?

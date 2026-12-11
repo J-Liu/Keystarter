@@ -82,6 +82,7 @@ final class LocalizationManager {
             "settings.tab.monitor": "Monitor",
             "settings.tab.clipboard": "Clipboard",
             "settings.tab.readlater": "Read Later",
+            "settings.tab.notes": "Notes",
             "settings.tab.index": "Index",
             "settings.tab.contentIndex": "Content Index",
             "settings.tab.advanced": "Advanced",
@@ -203,6 +204,14 @@ final class LocalizationManager {
             "readlater.error.permission": "Please allow automation access in System Settings > Privacy & Security > Automation",
             "readlater.error.noBrowser": "No supported browser is active",
 
+            // Notes
+            "notes.enabled": "Enable Notes",
+            "notes.hotkey": "Hotkey:",
+            "notes.font": "Font:",
+            "notes.font.select": "Select...",
+            "notes.color": "Color:",
+            "notes.color.hint": "Click to change note background color",
+
             // Automation Permission Dialog
             "automation.permission.title": "Permission Required",
             "automation.permission.howto": "Keystarter needs permission to control %@ to get the current URL.",
@@ -216,6 +225,9 @@ final class LocalizationManager {
             "menu.checkUpdates": "Check for Updates...",
             "menu.windowSwitcher": "Window Switcher",
             "menu.startAtLogin": "Start at Login",
+            "menu.notes": "Notes",
+            "menu.notes.new": "New Note",
+            "menu.notes.empty": "No notes",
             "menu.checkPermissions": "Check Permissions...",
             "menu.checkHotkeys": "Check Hotkeys...",
             "menu.closeWindow": "Close Window",
@@ -346,6 +358,7 @@ final class LocalizationManager {
             "settings.tab.contentIndex": "内容索引",
             "settings.tab.advanced": "高级",
             "settings.tab.readlater": "稍后再看",
+            "settings.tab.notes": "便签",
             "settings.tab.about": "关于",
 
             // General Tab
@@ -460,6 +473,14 @@ final class LocalizationManager {
             "readlater.error.permission": "请在系统设置 > 隐私与安全性 > 自动化中授权",
             "readlater.error.noBrowser": "当前没有支持的浏览器",
 
+            // Notes
+            "notes.enabled": "启用便签",
+            "notes.hotkey": "快捷键：",
+            "notes.font": "字体：",
+            "notes.font.select": "选择...",
+            "notes.color": "颜色：",
+            "notes.color.hint": "点击更改便签背景颜色",
+
             // Automation Permission Dialog
             "automation.permission.title": "需要权限",
             "automation.permission.howto": "Keystarter 需要授权控制 %@ 才能获取当前网址。",
@@ -473,6 +494,9 @@ final class LocalizationManager {
             "menu.checkUpdates": "检查更新...",
             "menu.windowSwitcher": "窗口切换",
             "menu.startAtLogin": "登录时启动",
+            "menu.notes": "便签",
+            "menu.notes.new": "新建便签",
+            "menu.notes.empty": "暂无便签",
             "menu.checkPermissions": "检查权限...",
             "menu.checkHotkeys": "检查快捷键...",
             "menu.closeWindow": "关闭窗口",
@@ -603,6 +627,7 @@ final class LocalizationManager {
             "settings.tab.contentIndex": "內容索引",
             "settings.tab.advanced": "進階",
             "settings.tab.readlater": "稍後再讀",
+            "settings.tab.notes": "便籤",
             "settings.tab.about": "關於",
 
             // General Tab
@@ -704,6 +729,14 @@ final class LocalizationManager {
             "readlater.error.permission": "請在系統設定 > 隱私權與安全性 > 自動操作中授權",
             "readlater.error.noBrowser": "目前沒有支援的瀏覽器",
 
+            // Notes
+            "notes.enabled": "啟用便籤",
+            "notes.hotkey": "快速鍵：",
+            "notes.font": "字體：",
+            "notes.font.select": "選擇...",
+            "notes.color": "顏色：",
+            "notes.color.hint": "點擊更改便籤背景顏色",
+
             // Automation Permission Dialog
             "automation.permission.title": "需要權限",
             "automation.permission.howto": "Keystarter 需要授權控制 %@ 才能取得目前網址。",
@@ -717,6 +750,9 @@ final class LocalizationManager {
             "menu.checkUpdates": "檢查更新...",
             "menu.windowSwitcher": "視窗切換",
             "menu.startAtLogin": "登入時啟動",
+            "menu.notes": "便籤",
+            "menu.notes.new": "新增便籤",
+            "menu.notes.empty": "暫無便籤",
             "menu.checkPermissions": "檢查權限...",
             "menu.checkHotkeys": "檢查快速鍵...",
             "menu.closeWindow": "關閉視窗",

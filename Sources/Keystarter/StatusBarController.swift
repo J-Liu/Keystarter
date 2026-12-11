@@ -87,6 +87,59 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         clipboardMenuItem?.state = enabled ? .on : .off
     }
 
+    /// Update Notes menu item state.
+    func updateNotesEnabled(_ enabled: Bool) {
+        // Find notes menu item and enable/disable it
+        for item in menu.items {
+            if item.title == L("menu.notes") {
+                item.isEnabled = enabled
+                break
+            }
+        }
+    }
+
+    // MARK: - Notes
+
+    @objc private func createNewNote() {
+        NoteManager.shared.createNewNote()
+        // Refresh menus
+        (NSApp.delegate as? AppDelegate)?.refreshNotesMenus()
+    }
+
+    @objc private func openNoteFromMenu(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        NoteManager.shared.openNote(id: id)
+    }
+
+    /// Refresh notes submenu.
+    func refreshNotesSubmenu() {
+        // Find notes menu item and update its submenu
+        for item in menu.items {
+            if item.title == L("menu.notes"), let submenu = item.submenu {
+                // Remove old items (keep first 2: New + separator)
+                while submenu.items.count > 2 {
+                    submenu.removeItem(at: 2)
+                }
+
+                // Add current notes
+                let notes = NoteManager.shared.getAllNotes()
+                for note in notes {
+                    let noteItem = NSMenuItem(title: note.title, action: #selector(openNoteFromMenu(_:)), keyEquivalent: "")
+                    noteItem.target = self
+                    noteItem.representedObject = note.id
+                    submenu.addItem(noteItem)
+                }
+
+                if notes.isEmpty {
+                    let emptyItem = NSMenuItem(title: L("menu.notes.empty"), action: nil, keyEquivalent: "")
+                    emptyItem.isEnabled = false
+                    submenu.addItem(emptyItem)
+                }
+                break
+            }
+        }
+    }
+
     private var monitorMenuItem: NSMenuItem?
     private var clipboardMenuItem: NSMenuItem?
     private var windowSwitcherMenuItem: NSMenuItem?
@@ -150,6 +203,34 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         loginItemMenuItem?.target = self
         loginItemMenuItem?.state = startAtLogin ? .on : .off
         menu.addItem(loginItemMenuItem!)
+
+        // Notes submenu
+        let notesItem = NSMenuItem(
+            title: L("menu.notes"),
+            action: nil,
+            keyEquivalent: ""
+        )
+        let notesSubmenu = NSMenu()
+        let newNoteItem = NSMenuItem(title: L("menu.notes.new"), action: #selector(createNewNote), keyEquivalent: "n")
+        newNoteItem.keyEquivalentModifierMask = .command
+        newNoteItem.target = self
+        notesSubmenu.addItem(newNoteItem)
+        notesSubmenu.addItem(NSMenuItem.separator())
+        // Add existing notes
+        let notes = NoteManager.shared.getAllNotes()
+        for note in notes {
+            let item = NSMenuItem(title: note.title, action: #selector(openNoteFromMenu(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = note.id
+            notesSubmenu.addItem(item)
+        }
+        if notes.isEmpty {
+            let emptyItem = NSMenuItem(title: L("menu.notes.empty"), action: nil, keyEquivalent: "")
+            emptyItem.isEnabled = false
+            notesSubmenu.addItem(emptyItem)
+        }
+        notesItem.submenu = notesSubmenu
+        menu.addItem(notesItem)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -220,7 +301,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     // MARK: - NSMenuDelegate
-    
+
     func menuWillOpen(_ menu: NSMenu) {
         // Refresh check state from UserDefaults
         let monitorEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
@@ -231,6 +312,9 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         clipboardMenuItem?.state = clipboardEnabled ? .on : .off
         windowSwitcherMenuItem?.state = windowSwitcherEnabled ? .on : .off
         loginItemMenuItem?.state = startAtLogin ? .on : .off
+
+        // Refresh notes submenu
+        refreshNotesSubmenu()
     }
 
     // MARK: - Actions
