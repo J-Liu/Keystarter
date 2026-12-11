@@ -206,6 +206,11 @@ final class NoteWindow: NSPanel {
 
     // MARK: - Keyboard Shortcuts
 
+    // Prevent Esc from closing the window - let textView handle it normally
+    override func cancelOperation(_ sender: Any?) {
+        // Do nothing - let textView handle Esc normally (e.g., deselect text)
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard event.modifierFlags.contains(.command) else {
             return super.performKeyEquivalent(with: event)
