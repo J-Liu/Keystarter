@@ -4,7 +4,19 @@
         <title>Keystarter</title>
         <description>Most recent changes for Keystarter</description>
         <language>en</language>
-                <item>
+                        <item>
+    <title>Version 0.1.27</title>
+    <pubDate>Fri, 11 Dec 2026 11:43:44 +0000</pubDate>
+    <sparkle:version>28</sparkle:version>
+    <sparkle:shortVersionString>0.1.27</sparkle:shortVersionString>
+    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+    <enclosure
+        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.27/Keystarter-0.1.27.zip"
+        sparkle:edSignature="OGyZGRhyuavIgs9lmtIplvwj/T2nNQk1ZQh2oi6fnomnMPwIaOrODNsR4bstfRone51MeizS4niYB5NGK6O2Cg=="
+        length="4443096"
+        type="application/octet-stream"/>
+</item>
+        <item>
     <title>Version 0.1.26</title>
     <pubDate>Thu, 10 Dec 2026 08:44:28 +0000</pubDate>
     <sparkle:version>27</sparkle:version>
