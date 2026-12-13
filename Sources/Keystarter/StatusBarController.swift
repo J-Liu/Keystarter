@@ -89,13 +89,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
     /// Update Notes menu item state.
     func updateNotesEnabled(_ enabled: Bool) {
-        // Find notes menu item and enable/disable it
-        for item in menu.items {
-            if item.title == L("menu.notes") {
-                item.isEnabled = enabled
-                break
-            }
-        }
+        // Refresh submenu to update toggle title and item states
+        refreshNotesSubmenu()
     }
 
     // MARK: - Notes
@@ -111,11 +106,30 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         NoteManager.shared.openNote(id: id)
     }
 
+    @objc private func toggleNotesEnabled(_ sender: NSMenuItem) {
+        (NSApp.delegate as? AppDelegate)?.toggleNotesEnabled(sender)
+    }
+
     /// Refresh notes submenu.
     func refreshNotesSubmenu() {
         // Find notes menu item and update its submenu
         for item in menu.items {
             if item.title == L("menu.notes"), let submenu = item.submenu {
+                let notesEnabled = UserDefaults.standard.object(forKey: "notes.enabled") as? Bool ?? true
+
+                if LogSettings.shared.notesLogEnabled {
+                    LogSettings.write("[Notes] StatusBarController.refreshNotesSubmenu: notesEnabled=\(notesEnabled), items.count=\(submenu.items.count)", to: LogSettings.shared.notesLogPath)
+                }
+
+                // Update "New Note" item (index 0) enabled state
+                if submenu.items.count > 0 {
+                    let newNoteItem = submenu.items[0]
+                    newNoteItem.isEnabled = notesEnabled
+                    if LogSettings.shared.notesLogEnabled {
+                        LogSettings.write("[Notes] StatusBarController: Set New Note item.isEnabled = \(notesEnabled)", to: LogSettings.shared.notesLogPath)
+                    }
+                }
+
                 // Remove old items (keep first 2: New + separator)
                 while submenu.items.count > 2 {
                     submenu.removeItem(at: 2)
@@ -127,6 +141,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                     let noteItem = NSMenuItem(title: note.title, action: #selector(openNoteFromMenu(_:)), keyEquivalent: "")
                     noteItem.target = self
                     noteItem.representedObject = note.id
+                    noteItem.isEnabled = notesEnabled
                     submenu.addItem(noteItem)
                 }
 
@@ -135,9 +150,35 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                     emptyItem.isEnabled = false
                     submenu.addItem(emptyItem)
                 }
+
+                // Add Disable/Enable toggle
+                submenu.addItem(NSMenuItem.separator())
+                let toggleTitle = notesEnabled ? L("menu.notes.disable") : L("menu.notes.enable")
+                let toggleItem = NSMenuItem(title: toggleTitle, action: #selector(toggleNotesEnabled(_:)), keyEquivalent: "")
+                toggleItem.target = self
+                submenu.addItem(toggleItem)
                 break
             }
         }
+    }
+
+    // MARK: - Menu Validation
+
+    func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
+        let notesEnabled = UserDefaults.standard.object(forKey: "notes.enabled") as? Bool ?? true
+
+        // Check if this is a notes-related action
+        let action = item.action
+        if action == #selector(createNewNote) || action == #selector(openNoteFromMenu(_:)) {
+            return notesEnabled
+        }
+
+        // Always allow toggle action
+        if action == #selector(toggleNotesEnabled(_:)) {
+            return true
+        }
+
+        return true
     }
 
     private var monitorMenuItem: NSMenuItem?
@@ -211,6 +252,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             keyEquivalent: ""
         )
         let notesSubmenu = NSMenu()
+        notesSubmenu.autoenablesItems = false  // Allow manual control of menu item enabled state
         let newNoteItem = NSMenuItem(title: L("menu.notes.new"), action: #selector(createNewNote), keyEquivalent: "n")
         newNoteItem.keyEquivalentModifierMask = .command
         newNoteItem.target = self
@@ -218,10 +260,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         notesSubmenu.addItem(NSMenuItem.separator())
         // Add existing notes
         let notes = NoteManager.shared.getAllNotes()
+        let notesEnabled = UserDefaults.standard.object(forKey: "notes.enabled") as? Bool ?? true
         for note in notes {
             let item = NSMenuItem(title: note.title, action: #selector(openNoteFromMenu(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = note.id
+            item.isEnabled = notesEnabled
             notesSubmenu.addItem(item)
         }
         if notes.isEmpty {
@@ -229,6 +273,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             emptyItem.isEnabled = false
             notesSubmenu.addItem(emptyItem)
         }
+        // Add Disable/Enable toggle
+        notesSubmenu.addItem(NSMenuItem.separator())
+        let toggleTitle = notesEnabled ? L("menu.notes.disable") : L("menu.notes.enable")
+        let toggleItem = NSMenuItem(title: toggleTitle, action: #selector(toggleNotesEnabled(_:)), keyEquivalent: "")
+        toggleItem.target = self
+        notesSubmenu.addItem(toggleItem)
         notesItem.submenu = notesSubmenu
         menu.addItem(notesItem)
 
@@ -298,6 +348,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         statusItem.menu = menu
         menu.delegate = self
+        menu.autoenablesItems = false  // Allow manual control of menu item enabled state
     }
 
     // MARK: - NSMenuDelegate

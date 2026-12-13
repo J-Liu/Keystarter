@@ -70,6 +70,21 @@ final class LogSettings {
         set { UserDefaults.standard.set(newValue, forKey: "readlater.log.path") }
     }
 
+    // MARK: - Notes Log
+
+    var notesLogEnabled: Bool {
+        get { UserDefaults.standard.bool(forKey: "notes.log.enabled") }
+        set { UserDefaults.standard.set(newValue, forKey: "notes.log.enabled") }
+    }
+
+    var notesLogPath: String {
+        get {
+            let defaultPath = NSHomeDirectory() + "/Library/Application Support/Keystarter/notes.log"
+            return UserDefaults.standard.string(forKey: "notes.log.path") ?? defaultPath
+        }
+        set { UserDefaults.standard.set(newValue, forKey: "notes.log.path") }
+    }
+
     // MARK: - Helper
 
     /// Write log to file.

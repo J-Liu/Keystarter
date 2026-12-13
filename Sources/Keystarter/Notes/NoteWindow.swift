@@ -9,13 +9,11 @@ final class NoteWindow: NSPanel {
     private let noteId: UUID
     private var textView: NSTextView!
     private var containerView: DraggableView!
-    private var dragHandle: DragHandleView!
     private var scrollView: DraggableScrollView!
     private var saveTimer: Timer?
     private var isDeleted = false
 
     static let defaultColor = NSColor(red: 1.0, green: 0.96, blue: 0.6, alpha: 1.0)
-    static let handleColor = NSColor(red: 0.88, green: 0.82, blue: 0.35, alpha: 1.0)
 
     init(noteId: UUID) {
         self.noteId = noteId
@@ -61,12 +59,10 @@ final class NoteWindow: NSPanel {
 
     private func setupViews() {
         let color = NoteWindow.getNoteColor()
-        let handleColor = NoteWindow.getHandleColor()
         let font = NoteWindow.getNoteFont()
 
         let windowWidth = frame.width
         let windowHeight = frame.height
-        let titlebarHeight: CGFloat = 34
 
         // Main container - allows window dragging
         containerView = DraggableView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight))
@@ -74,16 +70,10 @@ final class NoteWindow: NSPanel {
         containerView.wantsLayer = true
         containerView.layer?.backgroundColor = color.cgColor
 
-        // Top drag handle (titlebar area) - darker, can drag
-        dragHandle = DragHandleView(frame: NSRect(x: 0, y: windowHeight - titlebarHeight, width: windowWidth, height: titlebarHeight))
-        dragHandle.autoresizingMask = [.width, .minYMargin]
-        dragHandle.wantsLayer = true
-        dragHandle.layer?.backgroundColor = handleColor.cgColor
-        containerView.addSubview(dragHandle)
-
-        // Scroll view below titlebar - allows window dragging in empty areas
-        scrollView = DraggableScrollView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight - titlebarHeight))
+        // Scroll view - allows window dragging in empty areas
+        scrollView = DraggableScrollView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight))
         scrollView.hasVerticalScroller = true
+        scrollView.autohidesScrollers = true
         scrollView.borderType = .noBorder
         scrollView.drawsBackground = true
         scrollView.backgroundColor = color
@@ -91,7 +81,7 @@ final class NoteWindow: NSPanel {
         containerView.addSubview(scrollView)
 
         // Text view
-        textView = NSTextView(frame: NSRect(x: 0, y: 0, width: windowWidth - 24, height: windowHeight - titlebarHeight))
+        textView = NSTextView(frame: NSRect(x: 0, y: 0, width: windowWidth - 24, height: windowHeight))
         textView.isEditable = true
         textView.isSelectable = true
         textView.isRichText = false
@@ -133,23 +123,12 @@ final class NoteWindow: NSPanel {
         return .systemFont(ofSize: size)
     }
 
-    static func getHandleColor() -> NSColor {
-        let color = getNoteColor()
-        // Darken the note color for handle
-        return NSColor(red: max(color.redComponent - 0.12, 0),
-                       green: max(color.greenComponent - 0.14, 0),
-                       blue: max(color.blueComponent - 0.25, 0),
-                       alpha: 1.0)
-    }
-
     /// Update appearance when settings change.
     func updateAppearance() {
         let color = NoteWindow.getNoteColor()
-        let handleColor = NoteWindow.getHandleColor()
         let font = NoteWindow.getNoteFont()
 
         containerView.layer?.backgroundColor = color.cgColor
-        dragHandle.layer?.backgroundColor = handleColor.cgColor
         scrollView.backgroundColor = color
         textView.backgroundColor = color
         textView.font = font
@@ -297,19 +276,6 @@ final class NoteWindow: NSPanel {
 extension NoteWindow: NSTextViewDelegate {
     func textDidChange(_ notification: Notification) {
         scheduleAutoSave()
-    }
-}
-
-/// View that allows window dragging
-final class DragHandleView: NSView {
-    override var mouseDownCanMoveWindow: Bool { true }
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 }
 

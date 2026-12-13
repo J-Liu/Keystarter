@@ -624,6 +624,25 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
         stack.addArrangedSubview(makeRow(label: L("notes.color"), control: colorRow))
 
+        // Section: Log
+        let logLabel = NSTextField(labelWithString: L("settings.log"))
+        logLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        stack.addArrangedSubview(logLabel)
+
+        // Row: Enable Notes Log
+        let notesLogCheckbox = NSButton(checkboxWithTitle: L("settings.notes.log.enable"), target: self, action: #selector(notesLogChanged(_:)))
+        notesLogCheckbox.state = LogSettings.shared.notesLogEnabled ? .on : .off
+        stack.addArrangedSubview(makeRow(label: "", control: notesLogCheckbox))
+
+        // Log path
+        let notesLogPath = NSTextField()
+        notesLogPath.stringValue = LogSettings.shared.notesLogPath
+        notesLogPath.isEditable = false
+        notesLogPath.isBezeled = true
+        notesLogPath.bezelStyle = .roundedBezel
+        notesLogPath.widthAnchor.constraint(equalToConstant: 400).isActive = true
+        stack.addArrangedSubview(makeRow(label: L("settings.log.path"), control: notesLogPath))
+
         return wrapInTopAlignedContainer(stack)
     }
 
@@ -790,6 +809,10 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     @objc private func clipboardLogChanged(_ sender: NSButton) {
         LogSettings.shared.clipboardLogEnabled = sender.state == .on
+    }
+
+    @objc private func notesLogChanged(_ sender: NSButton) {
+        LogSettings.shared.notesLogEnabled = sender.state == .on
     }
 
     @objc private func preventDisplaySleepChanged(_ sender: NSButton) {

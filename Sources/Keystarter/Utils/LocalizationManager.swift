@@ -213,6 +213,7 @@ final class LocalizationManager {
             "notes.color": "Color:",
             "notes.color.hint": "Click to change note background color",
             "notes.reset": "Reset",
+            "settings.notes.log.enable": "Enable Notes Log",
 
             // Automation Permission Dialog
             "automation.permission.title": "Permission Required",
@@ -230,6 +231,8 @@ final class LocalizationManager {
             "menu.notes": "Notes",
             "menu.notes.new": "New Note",
             "menu.notes.empty": "No notes",
+            "menu.notes.disable": "Disable Notes",
+            "menu.notes.enable": "Enable Notes",
             "menu.checkPermissions": "Check Permissions...",
             "menu.checkHotkeys": "Check Hotkeys...",
             "menu.closeWindow": "Close Window",
@@ -484,6 +487,7 @@ final class LocalizationManager {
             "notes.color": "颜色：",
             "notes.color.hint": "点击更改便签背景颜色",
             "notes.reset": "重置",
+            "settings.notes.log.enable": "启用便签日志",
 
             // Automation Permission Dialog
             "automation.permission.title": "需要权限",
@@ -501,6 +505,8 @@ final class LocalizationManager {
             "menu.notes": "便签",
             "menu.notes.new": "新建便签",
             "menu.notes.empty": "暂无便签",
+            "menu.notes.disable": "禁用便签",
+            "menu.notes.enable": "启用便签",
             "menu.checkPermissions": "检查权限...",
             "menu.checkHotkeys": "检查快捷键...",
             "menu.closeWindow": "关闭窗口",
@@ -742,6 +748,7 @@ final class LocalizationManager {
             "notes.color": "顏色：",
             "notes.color.hint": "點擊更改便籤背景顏色",
             "notes.reset": "重置",
+            "settings.notes.log.enable": "啟用便籤日誌",
 
             // Automation Permission Dialog
             "automation.permission.title": "需要權限",
@@ -759,6 +766,8 @@ final class LocalizationManager {
             "menu.notes": "便籤",
             "menu.notes.new": "新增便籤",
             "menu.notes.empty": "暫無便籤",
+            "menu.notes.disable": "停用便籤",
+            "menu.notes.enable": "啟用便籤",
             "menu.checkPermissions": "檢查權限...",
             "menu.checkHotkeys": "檢查快速鍵...",
             "menu.closeWindow": "關閉視窗",
