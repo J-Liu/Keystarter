@@ -741,10 +741,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Notes
 
     func updateNotesEnabled(_ enabled: Bool) {
-        if LogSettings.shared.notesLogEnabled {
-            LogSettings.write("[Notes] updateNotesEnabled: \(enabled)", to: LogSettings.shared.notesLogPath)
-        }
-
         UserDefaults.standard.set(enabled, forKey: "notes.enabled")
 
         // Update status bar menu
@@ -836,9 +832,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Check if this is a notes-related action
         let action = item.action
         if action == #selector(createNewNote) || action == #selector(openNoteFromMenu(_:)) {
-            if LogSettings.shared.notesLogEnabled {
-                LogSettings.write("[Notes] validateUserInterfaceItem: action=\(action?.description ?? "nil"), returning \(notesEnabled)", to: LogSettings.shared.notesLogPath)
-            }
             return notesEnabled
         }
 
@@ -997,9 +990,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         // Terminate Helper process
-        if LogSettings.shared.notesLogEnabled {
-            LogSettings.write("applicationWillTerminate: terminating helper", to: LogSettings.shared.notesLogPath)
-        }
         NoteClient.shared.terminateHelper()
         
         // Wait briefly for Helper to terminate
