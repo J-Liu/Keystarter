@@ -268,6 +268,14 @@ public final class NoteWindow: NSPanel {
 
             self.isDeleted = true
             NoteDataManager.shared.deleteNote(id: self.noteId)
+
+            // Notify main app to refresh menus
+            DistributedNotificationCenter.default().post(
+                name: NoteNotification.noteDeleted,
+                object: nil,
+                userInfo: [NoteNotification.Key.noteId: self.noteId.uuidString]
+            )
+
             self.close()
         }
     }
