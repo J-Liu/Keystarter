@@ -96,7 +96,7 @@ final class NoteWindow: NSPanel {
         textView.insertionPointColor = .black
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
-        textView.textContainerInset = NSSize(width: 8, height: 0)
+        textView.textContainerInset = NSSize(width: 7, height: 0)
 
         scrollView.documentView = textView
         contentView = containerView
