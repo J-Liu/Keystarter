@@ -4,7 +4,7 @@
 import AppKit
 
 /// A floating note window.
-final class NoteWindow: NSPanel {
+public final class NoteWindow: NSPanel {
 
     private let noteId: UUID
     private var textView: NSTextView!
@@ -13,9 +13,9 @@ final class NoteWindow: NSPanel {
     private var saveTimer: Timer?
     private var isDeleted = false
 
-    static let defaultColor = NSColor(red: 1.0, green: 0.96, blue: 0.6, alpha: 1.0)
+    public static let defaultColor = NSColor(red: 1.0, green: 0.96, blue: 0.6, alpha: 1.0)
 
-    init(noteId: UUID) {
+    public init(noteId: UUID) {
         self.noteId = noteId
 
         super.init(contentRect: NSRect(x: 100, y: 100, width: 300, height: 200),
@@ -51,8 +51,8 @@ final class NoteWindow: NSPanel {
         minSize = NSSize(width: 150, height: 100)
     }
     
-    override var canBecomeKey: Bool { true }
-    override var canBecomeMain: Bool { true }
+    override public var canBecomeKey: Bool { true }
+    override public var canBecomeMain: Bool { true }
 
     private func setupViews() {
         let color = NoteWindow.getNoteColor()
@@ -101,7 +101,7 @@ final class NoteWindow: NSPanel {
         NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose), name: NSWindow.willCloseNotification, object: self)
     }
 
-    static func getNoteColor() -> NSColor {
+    public static func getNoteColor() -> NSColor {
         if let colorData = UserDefaults.standard.data(forKey: "note.color"),
            let color = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: colorData) {
             return color
@@ -109,7 +109,7 @@ final class NoteWindow: NSPanel {
         return defaultColor
     }
 
-    static func getNoteFont() -> NSFont {
+    public static func getNoteFont() -> NSFont {
         let fontName = UserDefaults.standard.string(forKey: "note.fontName") ?? ""
         let fontSize = UserDefaults.standard.double(forKey: "note.fontSize")
         let size = fontSize > 0 ? CGFloat(fontSize) : 14.0
@@ -121,7 +121,7 @@ final class NoteWindow: NSPanel {
     }
 
     /// Update appearance when settings change.
-    func updateAppearance() {
+    public func updateAppearance() {
         let color = NoteWindow.getNoteColor()
         let font = NoteWindow.getNoteFont()
 
@@ -133,11 +133,12 @@ final class NoteWindow: NSPanel {
     }
 
     private func loadContent() {
-        let content = NoteManager.shared.getNoteContent(id: noteId)
+        let content = NoteDataManager.shared.getNoteContent(id: noteId)
         textView.string = content
     }
 
-    func show() {
+    public func show() {
+        orderFrontRegardless()
         makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         makeFirstResponder(textView)
@@ -150,26 +151,31 @@ final class NoteWindow: NSPanel {
         if !content.isEmpty {
             saveContent()
         } else {
-            NoteManager.shared.deleteNote(id: noteId)
+            NoteDataManager.shared.deleteNote(id: noteId)
         }
 
         let frameString = NSStringFromRect(frame)
         UserDefaults.standard.set(frameString, forKey: "note.\(noteId.uuidString).frame")
 
-        NoteManager.shared.windowDidClose(id: noteId)
-
-        DispatchQueue.main.async {
-            (NSApp.delegate as? AppDelegate)?.refreshNotesMenus()
-        }
+        // Notify main app via distributed notification
+        DistributedNotificationCenter.default().post(
+            name: NoteNotification.noteDeleted,
+            object: nil,
+            userInfo: [NoteNotification.Key.noteId: noteId.uuidString]
+        )
+        
+        // Notify helper to remove from tracking
+        NotificationCenter.default.post(
+            name: NSNotification.Name("NoteWindowDidClose"),
+            object: nil,
+            userInfo: ["noteId": noteId]
+        )
     }
 
     private func saveContent() {
         let content = textView.string.trimmingCharacters(in: .whitespacesAndNewlines)
         if !content.isEmpty {
-            NoteManager.shared.saveNote(id: noteId, content: textView.string)
-            DispatchQueue.main.async {
-                (NSApp.delegate as? AppDelegate)?.refreshNotesMenus()
-            }
+            NoteDataManager.shared.saveNote(id: noteId, content: textView.string)
         }
     }
 
@@ -183,11 +189,11 @@ final class NoteWindow: NSPanel {
     // MARK: - Keyboard Shortcuts
 
     // Prevent Esc from closing the window - let textView handle it normally
-    override func cancelOperation(_ sender: Any?) {
+    override public func cancelOperation(_ sender: Any?) {
         // Do nothing - let textView handle Esc normally (e.g., deselect text)
     }
 
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    override public func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard event.modifierFlags.contains(.command) else {
             return super.performKeyEquivalent(with: event)
         }
@@ -200,7 +206,11 @@ final class NoteWindow: NSPanel {
             close()
             return true
         case "n":
-            NoteManager.shared.createNewNote()
+            // Create new note via CFMessagePort
+            let messageData = NoteIPC.createMessage(type: .createNote)
+            if let port = CFMessagePortCreateRemote(nil, NoteIPC.portName as CFString) {
+                CFMessagePortSendRequest(port, 0, messageData as CFData, 1.0, 1.0, nil, nil)
+            }
             return true
         case "s":
             saveContent()
@@ -216,7 +226,6 @@ final class NoteWindow: NSPanel {
         }
 
         // Text editing shortcuts - call action methods directly on textView
-        // NSTextView handles these through NSResponder actions, not performKeyEquivalent
         guard textView != nil, textView.isEditable else { return false }
 
         switch key.lowercased() {
@@ -233,7 +242,6 @@ final class NoteWindow: NSPanel {
             textView.cut(nil)
             return true
         case "z":
-            // Check for Shift+Cmd+Z for redo
             if event.modifierFlags.contains(.shift) {
                 textView.undoManager?.redo()
             } else {
@@ -259,19 +267,14 @@ final class NoteWindow: NSPanel {
             guard let self = self, response == .alertFirstButtonReturn else { return }
 
             self.isDeleted = true
-            NoteManager.shared.deleteNote(id: self.noteId)
-            NoteManager.shared.windowDidClose(id: self.noteId)
+            NoteDataManager.shared.deleteNote(id: self.noteId)
             self.close()
-
-            DispatchQueue.main.async {
-                (NSApp.delegate as? AppDelegate)?.refreshNotesMenus()
-            }
         }
     }
 }
 
 extension NoteWindow: NSTextViewDelegate {
-    func textDidChange(_ notification: Notification) {
+    public func textDidChange(_ notification: Notification) {
         scheduleAutoSave()
     }
 }

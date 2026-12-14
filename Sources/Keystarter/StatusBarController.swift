@@ -96,14 +96,14 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     // MARK: - Notes
 
     @objc private func createNewNote() {
-        NoteManager.shared.createNewNote()
+        NoteClient.shared.createNewNote()
         // Refresh menus
         (NSApp.delegate as? AppDelegate)?.refreshNotesMenus()
     }
 
     @objc private func openNoteFromMenu(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? UUID else { return }
-        NoteManager.shared.openNote(id: id)
+        NoteClient.shared.openNote(id: id)
     }
 
     @objc private func toggleNotesEnabled(_ sender: NSMenuItem) {
@@ -117,17 +117,10 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             if item.title == L("menu.notes"), let submenu = item.submenu {
                 let notesEnabled = UserDefaults.standard.object(forKey: "notes.enabled") as? Bool ?? true
 
-                if LogSettings.shared.notesLogEnabled {
-                    LogSettings.write("[Notes] StatusBarController.refreshNotesSubmenu: notesEnabled=\(notesEnabled), items.count=\(submenu.items.count)", to: LogSettings.shared.notesLogPath)
-                }
-
                 // Update "New Note" item (index 0) enabled state
                 if submenu.items.count > 0 {
                     let newNoteItem = submenu.items[0]
                     newNoteItem.isEnabled = notesEnabled
-                    if LogSettings.shared.notesLogEnabled {
-                        LogSettings.write("[Notes] StatusBarController: Set New Note item.isEnabled = \(notesEnabled)", to: LogSettings.shared.notesLogPath)
-                    }
                 }
 
                 // Remove old items (keep first 2: New + separator)
@@ -136,7 +129,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                 }
 
                 // Add current notes
-                let notes = NoteManager.shared.getAllNotes()
+                let notes = NoteClient.shared.getAllNotes()
                 for note in notes {
                     let noteItem = NSMenuItem(title: note.title, action: #selector(openNoteFromMenu(_:)), keyEquivalent: "")
                     noteItem.target = self
@@ -259,7 +252,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         notesSubmenu.addItem(newNoteItem)
         notesSubmenu.addItem(NSMenuItem.separator())
         // Add existing notes
-        let notes = NoteManager.shared.getAllNotes()
+        let notes = NoteClient.shared.getAllNotes()
         let notesEnabled = UserDefaults.standard.object(forKey: "notes.enabled") as? Bool ?? true
         for note in notes {
             let item = NSMenuItem(title: note.title, action: #selector(openNoteFromMenu(_:)), keyEquivalent: "")

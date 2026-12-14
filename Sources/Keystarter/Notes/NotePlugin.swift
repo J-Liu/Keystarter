@@ -2,6 +2,7 @@
 // Copyright © 2026 Jia Liu
 
 import AppKit
+import KeystarterCore
 
 /// Plugin for note commands in launcher.
 final class NotePlugin: Plugin {
@@ -32,7 +33,7 @@ final class NotePlugin: Plugin {
             title: "New Note",
             subtitle: "Create a new floating note",
             icon: NSImage(systemSymbolName: "square.and.pencil", accessibilityDescription: nil),
-            action: { NoteManager.shared.createNewNote() }
+            action: { NoteClient.shared.createNewNote() }
         )
     }
 
@@ -43,13 +44,13 @@ final class NotePlugin: Plugin {
         results.append(createNewResult())
 
         // Then: list existing notes
-        let notes = NoteManager.shared.getAllNotes()
+        let notes = NoteClient.shared.getAllNotes()
         for note in notes {
             let result = PluginResult(
                 title: note.title,
                 subtitle: note.content.prefix(50).replacingOccurrences(of: "\n", with: " "),
                 icon: NSImage(systemSymbolName: "note.text", accessibilityDescription: nil),
-                action: { NoteManager.shared.openNote(id: note.id) }
+                action: { NoteClient.shared.openNote(id: note.id) }
             )
             results.append(result)
         }

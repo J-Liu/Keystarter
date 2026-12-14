@@ -4,6 +4,7 @@
 import AppKit
 import Carbon
 import UniformTypeIdentifiers
+import KeystarterCore
 
 /// A view that clears first responder when clicked.
 private class ClickableView: NSView {
@@ -684,7 +685,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         notesFontButton?.title = "\(font.fontName) - \(Int(font.pointSize))pt"
         UserDefaults.standard.set(font.fontName, forKey: "note.fontName")
         UserDefaults.standard.set(Double(font.pointSize), forKey: "note.fontSize")
-        NoteManager.shared.updateAllWindowsAppearance()
+        NoteClient.shared.updateAppearance()
     }
 
     @objc private func notesColorChanged(_ sender: NSColorWell) {
@@ -692,7 +693,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         if let colorData = try? NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: false) {
             UserDefaults.standard.set(colorData, forKey: "note.color")
         }
-        NoteManager.shared.updateAllWindowsAppearance()
+        NoteClient.shared.updateAppearance()
     }
 
     @objc private func resetNotesFont(_ sender: NSButton) {
@@ -701,13 +702,13 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let font = NoteWindow.getNoteFont()
         notesFontButton?.title = "\(font.fontName) - \(Int(font.pointSize))pt"
         NSFontManager.shared.setSelectedFont(font, isMultiple: false)
-        NoteManager.shared.updateAllWindowsAppearance()
+        NoteClient.shared.updateAppearance()
     }
 
     @objc private func resetNotesColor(_ sender: NSButton) {
         UserDefaults.standard.removeObject(forKey: "note.color")
         notesColorWell?.color = NoteWindow.defaultColor
-        NoteManager.shared.updateAllWindowsAppearance()
+        NoteClient.shared.updateAppearance()
     }
 
     /// Update Notes checkbox state.

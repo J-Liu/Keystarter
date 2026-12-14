@@ -6,6 +6,7 @@
 set -euo pipefail
 
 APP_NAME="Keystarter"
+HELPER_NAME="KeystarterHelper"
 BUILD_CONFIG="release"
 
 # Resolve project root (script is in root)
@@ -22,6 +23,12 @@ if [ ! -f "$BINARY_PATH" ]; then
     exit 1
 fi
 
+HELPER_PATH="$(swift build -c "$BUILD_CONFIG" --show-bin-path)/${HELPER_NAME}"
+if [ ! -f "$HELPER_PATH" ]; then
+    echo "Error: helper binary not found at ${HELPER_PATH}"
+    exit 1
+fi
+
 # 2. Assemble .app bundle structure (in root directory)
 APP_BUNDLE="${ROOT_DIR}/${APP_NAME}.app"
 echo "==> Assembling ${APP_BUNDLE}..."
@@ -30,8 +37,11 @@ rm -rf "$APP_BUNDLE"
 mkdir -p "${APP_BUNDLE}/Contents/MacOS"
 mkdir -p "${APP_BUNDLE}/Contents/Resources"
 
-# Copy executable
+# Copy main executable
 cp "$BINARY_PATH" "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
+
+# Copy helper executable
+cp "$HELPER_PATH" "${APP_BUNDLE}/Contents/MacOS/${HELPER_NAME}"
 
 # Copy Info.plist from Resources/
 cp "${ROOT_DIR}/Resources/Info.plist" "${APP_BUNDLE}/Contents/Info.plist"

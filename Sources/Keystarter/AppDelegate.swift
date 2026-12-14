@@ -3,6 +3,7 @@
 
 import AppKit
 import UserNotifications
+import KeystarterCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
@@ -164,13 +165,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         HotkeyManager.shared.register(keyCode: noteKeyCode, modifiers: noteModifiers) {
             DispatchQueue.main.async {
-                // Create new note or show existing notes
-                if NoteManager.shared.getOpenNoteWindows().isEmpty {
-                    NoteManager.shared.createNewNote()
-                } else {
-                    // Bring first note window to front
-                    NoteManager.shared.getOpenNoteWindows().first?.show()
-                }
+                // Create new note or bring helper to front
+                NoteClient.shared.createNewNote()
             }
         }
 
@@ -762,9 +758,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Close all notes if disabled
         if !enabled {
-            for window in NoteManager.shared.getOpenNoteWindows() {
-                window.close()
-            }
+            NoteClient.shared.closeAllNotes()
         }
 
         NSApp.mainMenu?.update()
@@ -780,13 +774,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func createNewNote() {
         launcherWindow?.hide()
-        NoteManager.shared.createNewNote()
+        NoteClient.shared.createNewNote()
     }
 
     @objc func openNoteFromMenu(_ sender: NSMenuItem) {
         launcherWindow?.hide()
         guard let id = sender.representedObject as? UUID else { return }
-        NoteManager.shared.openNote(id: id)
+        NoteClient.shared.openNote(id: id)
     }
 
     @objc func toggleNotesEnabled(_ sender: NSMenuItem) {
@@ -799,17 +793,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func updateNotesSubmenu(_ submenu: NSMenu) {
         let notesEnabled = UserDefaults.standard.object(forKey: "notes.enabled") as? Bool ?? true
 
-        if LogSettings.shared.notesLogEnabled {
-            LogSettings.write("[Notes] updateNotesSubmenu called, notesEnabled=\(notesEnabled), items.count=\(submenu.items.count)", to: LogSettings.shared.notesLogPath)
-        }
-
         // Update "New Note" item (index 0) enabled state
         if submenu.items.count > 0 {
             let newNoteItem = submenu.items[0]
             newNoteItem.isEnabled = notesEnabled
-            if LogSettings.shared.notesLogEnabled {
-                LogSettings.write("[Notes] Set New Note item.isEnabled = \(notesEnabled)", to: LogSettings.shared.notesLogPath)
-            }
         }
 
         // Remove old note items (keep first 2 items: New + separator)
@@ -818,7 +805,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // Add current notes
-        let notes = NoteManager.shared.getAllNotes()
+        let notes = NoteClient.shared.getAllNotes()
         for note in notes {
             let item = NSMenuItem(title: note.title, action: #selector(openNoteFromMenu(_:)), keyEquivalent: "")
             item.target = self
@@ -1009,6 +996,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        // Terminate Helper process
+        if LogSettings.shared.notesLogEnabled {
+            LogSettings.write("applicationWillTerminate: terminating helper", to: LogSettings.shared.notesLogPath)
+        }
+        NoteClient.shared.terminateHelper()
+        
+        // Wait briefly for Helper to terminate
+        Thread.sleep(forTimeInterval: 0.3)
+        
         HotkeyManager.shared.unregisterAll()
         ClipboardManager.shared.stop()
     }
