@@ -37,11 +37,8 @@ final class NoteWindow: NSPanel {
         // Transparent titlebar
         titlebarAppearsTransparent = true
         titleVisibility = .hidden
-
-        // Set titlebar height for drag area
-        toolbar = NSToolbar()
-        toolbar?.showsBaselineSeparator = false
-
+        setContentBorderThickness(0, for: .minY)
+        
         backgroundColor = NoteWindow.defaultColor
 
         if let frameString = UserDefaults.standard.string(forKey: "note.\(noteId.uuidString).frame") {
