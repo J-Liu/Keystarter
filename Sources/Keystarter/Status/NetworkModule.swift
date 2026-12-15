@@ -135,17 +135,14 @@ final class NetworkModule: NSObject, StatusModule {
 
                 self.downloadSpeed = newDownSpeed
                 self.uploadSpeed = newUpSpeed
+                
+                // Update chart speeds whenever chart exists
+                self.chartView?.updateCurrentSpeeds(download: newDownSpeed, upload: newUpSpeed)
+                
                 // Only update processes if we fetched new data
                 if includeProcesses {
                     self.processQueue.sync { self.processes = newProcesses }
                     self.saveCachedProcesses()
-                }
-
-                // Update UI if we have process data (detail view requested it)
-                if includeProcesses {
-                    // Chart reads data directly from module's history arrays via closures
-                    // Just update current speeds for display
-                    self.chartView?.updateCurrentSpeeds(download: newDownSpeed, upload: newUpSpeed)
                     if !self.isRefreshPaused {
                         self.tableView?.reloadData()
                     }
