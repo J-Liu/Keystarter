@@ -38,7 +38,8 @@ public final class NoteWindow: NSPanel {
 
     private func setupWindow() {
         level = .normal
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        // Default collectionBehavior - window stays in its own space, won't overlay fullscreen apps
+        collectionBehavior = []
         hidesOnDeactivate = false
         isMovableByWindowBackground = true
 
