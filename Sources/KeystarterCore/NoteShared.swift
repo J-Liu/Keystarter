@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright © 2026 Jia Liu
 
-import Foundation
+import AppKit
 
 /// Message port name for IPC between main app and helper
 public enum NoteIPC {
@@ -63,16 +63,21 @@ public final class NoteDataManager {
     public static let shared = NoteDataManager()
     
     public let notesDirectory: URL
+    public let imagesDirectory: URL
     
     private init() {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         notesDirectory = appSupport.appendingPathComponent("Keystarter/notes")
+        imagesDirectory = notesDirectory.appendingPathComponent("images")
         
-        // Create directory if needed
+        // Create directories if needed
         try? FileManager.default.createDirectory(at: notesDirectory, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
     }
     
-    /// Get all saved notes
+    // MARK: - Note File Management
+    
+    /// Get all saved notes (.md files)
     public func getAllNotes() -> [(id: UUID, title: String, content: String, modifiedAt: Date)] {
         guard let files = try? FileManager.default.contentsOfDirectory(at: notesDirectory, includingPropertiesForKeys: [.contentModificationDateKey], options: .skipsHiddenFiles) else {
             return []
@@ -80,40 +85,127 @@ public final class NoteDataManager {
         
         var notes: [(UUID, String, String, Date)] = []
         
-        for file in files where file.pathExtension == "txt" {
+        for file in files where file.pathExtension == "md" {
             let id = UUID(uuidString: file.deletingPathExtension().lastPathComponent) ?? UUID()
             let content = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
             let firstLine = content.split(separator: "\n").first.map(String.init) ?? "Untitled"
-            let title = firstLine.count > 20 ? String(firstLine.prefix(20)) + "..." : firstLine
+            // Remove markdown heading markers for title
+            let title = firstLine.replacingOccurrences(of: "^#+\\s*", with: "", options: .regularExpression)
+            let displayTitle = title.count > 20 ? String(title.prefix(20)) + "..." : title
             let modifiedAt = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? Date()
             
-            notes.append((id, title, content, modifiedAt))
+            notes.append((id, displayTitle, content, modifiedAt))
         }
         
         return notes.sorted { $0.3 > $1.3 }
     }
     
-    /// Save note content
+    /// Save note content (Markdown format)
     public func saveNote(id: UUID, content: String) {
-        let file = notesDirectory.appendingPathComponent("\(id.uuidString).txt")
+        let file = notesDirectory.appendingPathComponent("\(id.uuidString).md")
         try? content.write(to: file, atomically: true, encoding: .utf8)
     }
     
-    /// Delete a note
+    /// Delete a note and its associated images
     public func deleteNote(id: UUID) {
-        let file = notesDirectory.appendingPathComponent("\(id.uuidString).txt")
+        // Get content before deleting to find image references
+        let content = getNoteContent(id: id)
+        
+        // Delete the note file
+        let file = notesDirectory.appendingPathComponent("\(id.uuidString).md")
         try? FileManager.default.removeItem(at: file)
+        
+        // Clean up orphaned images
+        cleanOrphanedImages(excluding: imagesReferencedIn(content: content))
     }
     
     /// Get note content
     public func getNoteContent(id: UUID) -> String {
-        let file = notesDirectory.appendingPathComponent("\(id.uuidString).txt")
+        let file = notesDirectory.appendingPathComponent("\(id.uuidString).md")
         return (try? String(contentsOf: file, encoding: .utf8)) ?? ""
     }
     
     /// Check if note exists
     public func noteExists(id: UUID) -> Bool {
-        let file = notesDirectory.appendingPathComponent("\(id.uuidString).txt")
+        let file = notesDirectory.appendingPathComponent("\(id.uuidString).md")
         return FileManager.default.fileExists(atPath: file.path)
+    }
+    
+    // MARK: - Image Management
+    
+    /// Save an image and return its filename
+    public func saveImage(_ image: NSImage) -> String? {
+        guard let tiffData = image.tiffRepresentation,
+              let bitmap = NSBitmapImageRep(data: tiffData),
+              let pngData = bitmap.representation(using: .png, properties: [:]) else {
+            return nil
+        }
+        
+        let imageId = UUID().uuidString
+        let filename = "\(imageId).png"
+        let file = imagesDirectory.appendingPathComponent(filename)
+        
+        do {
+            try pngData.write(to: file)
+            return filename
+        } catch {
+            return nil
+        }
+    }
+    
+    /// Get image by filename
+    public func getImage(filename: String) -> NSImage? {
+        let file = imagesDirectory.appendingPathComponent(filename)
+        return NSImage(contentsOf: file)
+    }
+    
+    /// Delete an image file
+    public func deleteImage(filename: String) {
+        let file = imagesDirectory.appendingPathComponent(filename)
+        try? FileManager.default.removeItem(at: file)
+    }
+    
+    /// Extract image filenames referenced in markdown content
+    public func imagesReferencedIn(content: String) -> Set<String> {
+        // Match markdown image syntax: ![alt](images/filename.png)
+        let pattern = #"!\[.*?\]\(images/([^)]+)\)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+            return []
+        }
+        
+        let range = NSRange(content.startIndex..., in: content)
+        let matches = regex.matches(in: content, range: range)
+        
+        var images = Set<String>()
+        for match in matches {
+            if let filenameRange = Range(match.range(at: 1), in: content) {
+                images.insert(String(content[filenameRange]))
+            }
+        }
+        return images
+    }
+    
+    /// Clean up images that are not referenced by any note
+    public func cleanOrphanedImages(excluding: Set<String> = []) {
+        // Get all images referenced by all notes
+        var allReferencedImages = excluding
+        let notes = getAllNotes()
+        
+        for note in notes {
+            let referenced = imagesReferencedIn(content: note.2)
+            allReferencedImages.formUnion(referenced)
+        }
+        
+        // Delete unreferenced images
+        guard let files = try? FileManager.default.contentsOfDirectory(at: imagesDirectory, includingPropertiesForKeys: nil) else {
+            return
+        }
+        
+        for file in files {
+            let filename = file.lastPathComponent
+            if !allReferencedImages.contains(filename) {
+                try? FileManager.default.removeItem(at: file)
+            }
+        }
     }
 }

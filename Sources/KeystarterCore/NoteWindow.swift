@@ -2,16 +2,23 @@
 // Copyright © 2026 Jia Liu
 
 import AppKit
+import WebKit
 
-/// A floating note window.
+/// A floating note window with Markdown support and edit/preview toggle.
 public final class NoteWindow: NSPanel {
 
     private let noteId: UUID
     private var textView: NSTextView!
+    private var webView: WKWebView!
     private var containerView: DraggableView!
     private var scrollView: DraggableScrollView!
     private var saveTimer: Timer?
     private var isDeleted = false
+    
+    // Edit/Preview toggle
+    private var isPreviewMode = false
+    private var toggleButton: NSButton!
+    private var titleBarContainer: NSView!
 
     public static let defaultColor = NSColor(red: 1.0, green: 0.96, blue: 0.6, alpha: 1.0)
 
@@ -24,6 +31,7 @@ public final class NoteWindow: NSPanel {
                    defer: false)
 
         setupWindow()
+        setupTitleBar()
         setupViews()
         loadContent()
     }
@@ -34,7 +42,6 @@ public final class NoteWindow: NSPanel {
         hidesOnDeactivate = false
         isMovableByWindowBackground = true
 
-        // Transparent titlebar
         titlebarAppearsTransparent = true
         titleVisibility = .hidden
         setContentBorderThickness(0, for: .minY)
@@ -51,6 +58,55 @@ public final class NoteWindow: NSPanel {
         minSize = NSSize(width: 150, height: 100)
     }
     
+    private func setupTitleBar() {
+        titleBarContainer = NSView(frame: NSRect(x: 0, y: frame.height - 28, width: frame.width, height: 28))
+        titleBarContainer.autoresizingMask = [.width, .minYMargin]
+        titleBarContainer.wantsLayer = true
+        
+        toggleButton = NSButton(frame: NSRect(x: titleBarContainer.frame.width - 36, y: 2, width: 32, height: 24))
+        toggleButton.autoresizingMask = [.minXMargin, .minYMargin]
+        toggleButton.bezelStyle = .rounded
+        toggleButton.isBordered = false
+        toggleButton.imagePosition = .imageOnly
+        toggleButton.image = NSImage(systemSymbolName: "eye", accessibilityDescription: "Preview")
+        toggleButton.action = #selector(togglePreviewMode)
+        toggleButton.target = self
+        titleBarContainer.addSubview(toggleButton)
+    }
+    
+    @objc private func togglePreviewMode() {
+        isPreviewMode.toggle()
+        updateToggleButton()
+        
+        if isPreviewMode {
+            renderMarkdown()
+            // Delay view switch slightly to allow render
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                self.updateViewMode()
+            }
+        } else {
+            updateViewMode()
+        }
+    }
+    
+    private func updateToggleButton() {
+        toggleButton.image = isPreviewMode
+            ? NSImage(systemSymbolName: "pencil", accessibilityDescription: "Edit")
+            : NSImage(systemSymbolName: "eye", accessibilityDescription: "Preview")
+    }
+    
+    private func updateViewMode() {
+        if isPreviewMode {
+            scrollView.removeFromSuperview()
+            containerView.addSubview(webView)
+            webView.frame = NSRect(x: 0, y: 0, width: containerView.frame.width, height: containerView.frame.height - 28)
+        } else {
+            webView.removeFromSuperview()
+            containerView.addSubview(scrollView)
+            scrollView.frame = NSRect(x: 0, y: 0, width: containerView.frame.width, height: containerView.frame.height - 28)
+        }
+    }
+
     override public var canBecomeKey: Bool { true }
     override public var canBecomeMain: Bool { true }
 
@@ -60,15 +116,16 @@ public final class NoteWindow: NSPanel {
 
         let windowWidth = frame.width
         let windowHeight = frame.height
+        let contentHeight = windowHeight - 28
 
-        // Main container - allows window dragging
+        // Main container
         containerView = DraggableView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight))
         containerView.autoresizingMask = [.width, .height]
         containerView.wantsLayer = true
         containerView.layer?.backgroundColor = color.cgColor
 
-        // Scroll view - allows window dragging in empty areas
-        scrollView = DraggableScrollView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight))
+        // Scroll view for edit mode
+        scrollView = DraggableScrollView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: contentHeight))
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
         scrollView.borderType = .noBorder
@@ -77,8 +134,8 @@ public final class NoteWindow: NSPanel {
         scrollView.autoresizingMask = [.width, .height]
         containerView.addSubview(scrollView)
 
-        // Text view
-        textView = NSTextView(frame: NSRect(x: 0, y: 0, width: windowWidth - 24, height: windowHeight))
+        // Edit text view
+        textView = NSTextView(frame: NSRect(x: 0, y: 0, width: windowWidth - 24, height: contentHeight))
         textView.isEditable = true
         textView.isSelectable = true
         textView.isRichText = false
@@ -93,12 +150,70 @@ public final class NoteWindow: NSPanel {
         textView.insertionPointColor = .black
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
-        textView.textContainerInset = NSSize(width: 7, height: 0)
+        textView.textContainerInset = NSSize(width: 7, height: 5)
 
         scrollView.documentView = textView
+
+        // WebView for preview mode
+        let config = WKWebViewConfiguration()
+        let prefs = WKPreferences()
+        prefs.setValue(true, forKey: "allowFileAccessFromFileURLs")
+        config.preferences = prefs
+        
+        webView = WKWebView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: contentHeight), configuration: config)
+        webView.autoresizingMask = [.width, .height]
+        webView.navigationDelegate = self
+        webView.setValue(false, forKey: "drawsBackground")
+        webView.wantsLayer = true
+        webView.layer?.backgroundColor = color.cgColor
+
         contentView = containerView
+        containerView.addSubview(titleBarContainer)
 
         NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose), name: NSWindow.willCloseNotification, object: self)
+        
+        registerForDraggedTypes([.png, .tiff, .fileURL, .URL])
+    }
+    
+    // MARK: - Drag and Drop
+    
+    public func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let pasteboard = sender.draggingPasteboard
+        
+        if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
+            for url in urls {
+                if url.isFileURL, let image = NSImage(contentsOf: url) {
+                    insertImage(image)
+                    return true
+                }
+            }
+        }
+        
+        if let data = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff),
+           let image = NSImage(data: data) {
+            insertImage(image)
+            return true
+        }
+        
+        return false
+    }
+    
+    public func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        return .copy
+    }
+    
+    private func insertImage(_ image: NSImage) {
+        guard let filename = NoteDataManager.shared.saveImage(image) else { return }
+        
+        let imageMarkdown = "![](images/\(filename))"
+        
+        if let selectedRange = textView.selectedRanges.first as? NSRange {
+            textView.insertText(imageMarkdown, replacementRange: selectedRange)
+        } else {
+            textView.insertText(imageMarkdown, replacementRange: .init(location: 0, length: 0))
+        }
+        
+        saveContent()
     }
 
     public static func getNoteColor() -> NSColor {
@@ -120,7 +235,6 @@ public final class NoteWindow: NSPanel {
         return .systemFont(ofSize: size)
     }
 
-    /// Update appearance when settings change.
     public func updateAppearance() {
         let color = NoteWindow.getNoteColor()
         let font = NoteWindow.getNoteFont()
@@ -130,11 +244,181 @@ public final class NoteWindow: NSPanel {
         textView.backgroundColor = color
         textView.font = font
         backgroundColor = color
+        
+        if isPreviewMode {
+            renderMarkdown()
+        }
     }
 
     private func loadContent() {
         let content = NoteDataManager.shared.getNoteContent(id: noteId)
         textView.string = content
+    }
+    
+    private func renderMarkdown() {
+        let content = textView.string
+        let color = NoteWindow.getNoteColor()
+        let font = NoteWindow.getNoteFont()
+        
+        let html = buildHTML(markdown: content, bgColor: color, fontSize: font.pointSize)
+        webView.loadHTMLString(html, baseURL: nil)
+    }
+    
+    private func buildHTML(markdown: String, bgColor: NSColor, fontSize: CGFloat) -> String {
+        let imagesPath = NoteDataManager.shared.imagesDirectory.path
+        
+        return """
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="UTF-8">
+        <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: \(fontSize)px;
+            line-height: 1.5;
+            background: transparent;
+            padding: 8px;
+            margin: 0;
+            color: #333;
+        }
+        h1 { font-size: \(fontSize + 6)px; font-weight: bold; margin: 0.5em 0; }
+        h2 { font-size: \(fontSize + 4)px; font-weight: bold; margin: 0.5em 0; }
+        h3 { font-size: \(fontSize + 2)px; font-weight: bold; margin: 0.5em 0; }
+        h4 { font-size: \(fontSize)px; font-weight: bold; margin: 0.5em 0; }
+        p { margin: 0.3em 0; }
+        hr { border: none; border-top: 1px solid #ccc; margin: 1em 0; }
+        code {
+            font-family: "SF Mono", Menlo, monospace;
+            background: rgba(0,0,0,0.08);
+            padding: 0 4px;
+            border-radius: 3px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 0.5em 0;
+        }
+        th, td {
+            border: 1px solid #999;
+            padding: 4px 8px;
+            text-align: left;
+        }
+        th { background: rgba(0,0,0,0.05); font-weight: bold; }
+        img { max-width: 100%; height: auto; margin: 4px 0; }
+        </style>
+        </head>
+        <body>
+        <script>
+        const imagesPath = "\(imagesPath)";
+        const md = `\(markdown.escapedForJavaScript())`;
+        
+        function parseMarkdown(text) {
+            let html = text;
+            
+            // Escape HTML
+            html = html.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            
+            // Code blocks
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+            
+            // Bold
+            html = html.replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>');
+            html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
+            
+            // Italic
+            html = html.replace(/(?<!\\*)\\*(.+?)\\*(?!\\*)/g, '<em>$1</em>');
+            html = html.replace(/_(.+?)_/g, '<em>$1</em>');
+            
+            // Images: ![](images/xxx.png) -> actual file path
+            html = html.replace(/!\\[.*?\\]\\(images\\/([^)]+)\\)/g, '<img src="file://' + imagesPath + '/$1">');
+            
+            // Links
+            html = html.replace(/\\[([^\\]]+)\\]\\(([^)]+)\\)/g, '<a href="$2">$1</a>');
+            
+            // Tables
+            html = parseTables(html);
+            
+            // Horizontal rules
+            html = html.replace(/^\\s*---\\s*$/gm, '<hr>');
+            html = html.replace(/^\\s*\\*\\*\\*\\s*$/gm, '<hr>');
+            
+            // Headers
+            html = html.replace(/^#### (.+)$/gm, '<h4>$1</h4>');
+            html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+            html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+            html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+            
+            // Paragraphs
+            html = html.split('\\n\\n').map(p => {
+                if (p.startsWith('<h') || p.startsWith('<table') || p.startsWith('<hr') || p.startsWith('<img')) {
+                    return p;
+                }
+                return '<p>' + p.replace(/\\n/g, '<br>') + '</p>';
+            }).join('\\n');
+            
+            return html;
+        }
+        
+        function parseTables(html) {
+            const lines = html.split('\\n');
+            let result = [];
+            let inTable = false;
+            let tableLines = [];
+            
+            for (let line of lines) {
+                if (line.includes('|') && (line.startsWith('|') || line.trim().startsWith('|'))) {
+                    if (!inTable) {
+                        inTable = true;
+                        tableLines = [];
+                    }
+                    tableLines.push(line);
+                } else {
+                    if (inTable) {
+                        result.push(buildTable(tableLines));
+                        inTable = false;
+                        tableLines = [];
+                    }
+                    result.push(line);
+                }
+            }
+            
+            if (inTable && tableLines.length > 0) {
+                result.push(buildTable(tableLines));
+            }
+            
+            return result.join('\\n');
+        }
+        
+        function buildTable(lines) {
+            // Filter separator rows
+            const rows = lines.filter(line => {
+                const clean = line.replace(/[\\|\\-:]/g, '').trim();
+                return clean.length > 0;
+            });
+            
+            if (rows.length === 0) return '';
+            
+            let html = '<table>\\n';
+            
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].split('|')
+                    .map(c => c.trim())
+                    .filter(c => c.length > 0);
+                
+                const tag = i === 0 ? 'th' : 'td';
+                html += '<tr>' + cells.map(c => '<' + tag + '>' + c + '</' + tag + '>').join('') + '</tr>\\n';
+            }
+            
+            html += '</table>';
+            return html;
+        }
+        
+        document.body.innerHTML = parseMarkdown(md);
+        </script>
+        </body>
+        </html>
+        """
     }
 
     public func show() {
@@ -157,14 +441,12 @@ public final class NoteWindow: NSPanel {
         let frameString = NSStringFromRect(frame)
         UserDefaults.standard.set(frameString, forKey: "note.\(noteId.uuidString).frame")
 
-        // Notify main app via distributed notification
         DistributedNotificationCenter.default().post(
             name: NoteNotification.noteDeleted,
             object: nil,
             userInfo: [NoteNotification.Key.noteId: noteId.uuidString]
         )
         
-        // Notify helper to remove from tracking
         NotificationCenter.default.post(
             name: NSNotification.Name("NoteWindowDidClose"),
             object: nil,
@@ -188,9 +470,8 @@ public final class NoteWindow: NSPanel {
 
     // MARK: - Keyboard Shortcuts
 
-    // Prevent Esc from closing the window - let textView handle it normally
     override public func cancelOperation(_ sender: Any?) {
-        // Do nothing - let textView handle Esc normally (e.g., deselect text)
+        // Do nothing
     }
 
     override public func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -200,13 +481,11 @@ public final class NoteWindow: NSPanel {
 
         let key = event.charactersIgnoringModifiers ?? ""
 
-        // Window management shortcuts - handle here
         switch key {
         case "w":
             close()
             return true
         case "n":
-            // Create new note via CFMessagePort
             let messageData = NoteIPC.createMessage(type: .createNote)
             if let port = CFMessagePortCreateRemote(nil, NoteIPC.portName as CFString) {
                 CFMessagePortSendRequest(port, 0, messageData as CFData, 1.0, 1.0, nil, nil)
@@ -215,17 +494,18 @@ public final class NoteWindow: NSPanel {
         case "s":
             saveContent()
             return true
+        case "p":
+            togglePreviewMode()
+            return true
         default:
             break
         }
 
-        // Cmd+Delete for delete note
         if event.keyCode == 51 {
             deleteNote()
             return true
         }
 
-        // Text editing shortcuts - call action methods directly on textView
         guard textView != nil, textView.isEditable else { return false }
 
         switch key.lowercased() {
@@ -269,7 +549,6 @@ public final class NoteWindow: NSPanel {
             self.isDeleted = true
             NoteDataManager.shared.deleteNote(id: self.noteId)
 
-            // Notify main app to refresh menus
             DistributedNotificationCenter.default().post(
                 name: NoteNotification.noteDeleted,
                 object: nil,
@@ -287,7 +566,23 @@ extension NoteWindow: NSTextViewDelegate {
     }
 }
 
-/// Container view that allows window dragging from any position
+extension NoteWindow: WKNavigationDelegate {
+    public func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if let url = navigationAction.request.url {
+            if url.scheme == "file" {
+                decisionHandler(.allow)
+            } else if url.scheme == "about" {
+                decisionHandler(.allow)
+            } else {
+                decisionHandler(.cancel)
+            }
+        } else {
+            decisionHandler(.allow)
+        }
+    }
+}
+
+/// Container view that allows window dragging
 final class DraggableView: NSView {
     override var mouseDownCanMoveWindow: Bool { true }
 
@@ -296,11 +591,11 @@ final class DraggableView: NSView {
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        fatalError("init(coder: has not been implemented")
     }
 }
 
-/// Scroll view that allows window dragging from empty areas
+/// Scroll view that allows window dragging
 final class DraggableScrollView: NSScrollView {
     override var mouseDownCanMoveWindow: Bool { true }
 
@@ -309,6 +604,18 @@ final class DraggableScrollView: NSScrollView {
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        fatalError("init(coder: has not been implemented")
+    }
+}
+
+extension String {
+    func escapedForJavaScript() -> String {
+        return self
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "`", with: "\\`")
+            .replacingOccurrences(of: "$", with: "\\$")
+            .replacingOccurrences(of: "\r", with: "\\r")
+            .replacingOccurrences(of: "\n", with: "\\n")
+            .replacingOccurrences(of: "\"", with: "\\\"")
     }
 }
