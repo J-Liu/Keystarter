@@ -20,6 +20,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var monitorMenuItem: NSMenuItem?
     private var clipboardMenuItem: NSMenuItem?
     private var notesMenuItem: NSMenuItem?
+    
+    // Dock progress overlay
+    private var dockProgressView: NSView?
 
     // Hotkey key codes for tracking
     private var launcherKeyCode: UInt16 = 49
@@ -180,6 +183,66 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if PermissionManager.shared.isFirstLaunch {
             showSetupWizard()
         }
+        
+        // Setup dock progress monitoring
+        setupDockProgress()
+    }
+    
+    // MARK: - Dock Progress
+    
+    private func setupDockProgress() {
+        AppDownloadProgress.shared.setDockUpdateCallback { [weak self] progress in
+            DispatchQueue.main.async {
+                self?.updateDockProgress(progress)
+            }
+        }
+    }
+    
+    private func updateDockProgress(_ progress: Double) {
+        let dockTile = NSApplication.shared.dockTile
+        
+        if progress >= 1.0 {
+            // Hide progress bar
+            dockProgressView?.removeFromSuperview()
+            dockProgressView = nil
+            dockTile.display()
+            return
+        }
+        
+        // Create progress overlay if not exists
+        if dockProgressView == nil {
+            let iconSize: CGFloat = 128
+            let progressView = NSView(frame: NSRect(x: 0, y: 0, width: iconSize, height: iconSize))
+            progressView.wantsLayer = true
+            
+            dockProgressView = progressView
+            dockTile.contentView?.addSubview(progressView)
+        }
+        
+        // Draw progress bar
+        dockProgressView?.layer?.sublayers?.forEach { $0.removeFromSuperlayer() }
+        
+        let iconSize: CGFloat = 128
+        let barHeight: CGFloat = 8
+        let barWidth = iconSize - 16
+        let barY: CGFloat = 8
+        
+        // Background bar
+        let bgLayer = CALayer()
+        bgLayer.frame = NSRect(x: 8, y: barY, width: barWidth, height: barHeight)
+        bgLayer.backgroundColor = NSColor.white.withAlphaComponent(0.3).cgColor
+        bgLayer.cornerRadius = 4
+        dockProgressView?.layer?.addSublayer(bgLayer)
+        
+        // Progress fill
+        let fillWidth = barWidth * CGFloat(progress)
+        let fillLayer = CALayer()
+        fillLayer.frame = NSRect(x: 8, y: barY, width: fillWidth, height: barHeight)
+        fillLayer.backgroundColor = NSColor.systemBlue.cgColor
+        fillLayer.cornerRadius = 4
+        dockProgressView?.layer?.addSublayer(fillLayer)
+        
+        dockTile.display()
     }
 
     /// Show the first-time setup wizard.

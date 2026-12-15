@@ -113,6 +113,9 @@ final class LauncherWindow: NSWindow {
 
         // Monitor app directories for changes (new/uninstalled apps)
         setupAppDirectoryMonitoring()
+        
+        // Monitor download progress
+        setupDownloadProgressMonitoring()
 
         // Monitor for clicks outside window to auto-hide
         NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
@@ -1051,6 +1054,9 @@ final class LauncherWindow: NSWindow {
 
         guard row >= 0 && row < filteredResults.count else { return }
         let item = filteredResults[row]
+        
+        // Don't execute if app is downloading
+        guard !AppDownloadProgress.shared.isDownloading(appPath: item.path) else { return }
 
         // 1. Hide window immediately
         orderOut(nil)
@@ -1075,6 +1081,9 @@ final class LauncherWindow: NSWindow {
     }
 
     private func executeItem(_ item: LaunchItem) {
+        // Don't execute if app is downloading
+        guard !AppDownloadProgress.shared.isDownloading(appPath: item.path) else { return }
+        
         // 1. Hide window immediately (visual feedback)
         orderOut(nil)
         isHandlingDockClick = true
@@ -1271,9 +1280,13 @@ final class LauncherWindow: NSWindow {
 
     private func createGridItemView(app: LaunchItem, size: NSSize, index: Int, isSelected: Bool) -> NSView {
         let view = NSView(frame: NSRect(x: 0, y: 0, width: size.width, height: size.height))
+        
+        // Check if app is downloading
+        let isDownloading = AppDownloadProgress.shared.isDownloading(appPath: app.path)
+        let progress = AppDownloadProgress.shared.getProgress(for: app.path) ?? 0
 
-        // Selection highlight background
-        if isSelected {
+        // Selection highlight background (disabled for downloading apps)
+        if isSelected && !isDownloading {
             view.wantsLayer = true
             view.layer?.backgroundColor = NSColor.selectedContentBackgroundColor.withAlphaComponent(0.3).cgColor
             view.layer?.cornerRadius = 8
@@ -1289,7 +1302,59 @@ final class LauncherWindow: NSWindow {
         ))
         imageView.image = app.icon
         imageView.imageScaling = .scaleProportionallyUpOrDown
+        
+        // Apply dim effect if downloading
+        if isDownloading {
+            imageView.alphaValue = 0.6
+        }
         view.addSubview(imageView)
+        
+        // Progress overlay if downloading
+        if isDownloading {
+            // Progress bar background
+            let progressWidth = iconSize
+            let progressHeight: CGFloat = 4
+            let progressY = size.height - iconSize - 12
+            
+            let progressBg = NSView(frame: NSRect(
+                x: (size.width - progressWidth) / 2,
+                y: progressY,
+                width: progressWidth,
+                height: progressHeight
+            ))
+            progressBg.wantsLayer = true
+            progressBg.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.3).cgColor
+            progressBg.layer?.cornerRadius = 2
+            view.addSubview(progressBg)
+            
+            // Progress bar fill
+            let fillWidth = progressWidth * CGFloat(progress)
+            let progressFill = NSView(frame: NSRect(
+                x: (size.width - progressWidth) / 2,
+                y: progressY,
+                width: fillWidth,
+                height: progressHeight
+            ))
+            progressFill.wantsLayer = true
+            progressFill.layer?.backgroundColor = NSColor.systemBlue.cgColor
+            progressFill.layer?.cornerRadius = 2
+            view.addSubview(progressFill)
+            
+            // Progress percentage label
+            let percentLabel = NSTextField(labelWithString: "\(Int(progress * 100))%")
+            percentLabel.font = .systemFont(ofSize: 9, weight: .medium)
+            percentLabel.textColor = .white
+            percentLabel.alignment = .center
+            percentLabel.frame = NSRect(
+                x: (size.width - progressWidth) / 2,
+                y: progressY - 14,
+                width: progressWidth,
+                height: 12
+            )
+            percentLabel.drawsBackground = true
+            percentLabel.backgroundColor = NSColor.black.withAlphaComponent(0.6)
+            view.addSubview(percentLabel)
+        }
 
         // Name (centered below icon)
         let nameField = NSTextField(wrappingLabelWithString: app.name)
@@ -1308,9 +1373,11 @@ final class LauncherWindow: NSWindow {
         nameField.maximumNumberOfLines = 2
         view.addSubview(nameField)
 
-        // Make clickable
-        let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(gridItemClicked(_:)))
-        view.addGestureRecognizer(clickGesture)
+        // Only make clickable if not downloading
+        if !isDownloading {
+            let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(gridItemClicked(_:)))
+            view.addGestureRecognizer(clickGesture)
+        }
         view.identifier = NSUserInterfaceItemIdentifier(app.path)
 
         return view
@@ -1356,6 +1423,17 @@ final class LauncherWindow: NSWindow {
 
             source.resume()
             appDirectoryMonitors.append(source)
+        }
+    }
+    
+    /// Monitor download progress for apps
+    private func setupDownloadProgressMonitoring() {
+        AppDownloadProgress.shared.setProgressCallback { [weak self] appPath, progress in
+            DispatchQueue.main.async {
+                guard let self = self, self.isVisible else { return }
+                // Refresh the grid to show updated progress
+                self.updateGridView()
+            }
         }
     }
 
