@@ -506,6 +506,27 @@ public final class NoteWindow: NSPanel {
             return true
         }
 
+        // In preview mode, allow select and copy
+        if isPreviewMode {
+            switch key.lowercased() {
+            case "a":
+                webView.evaluateJavaScript("window.getSelection().selectAllChildren(document.body)", completionHandler: nil)
+                return true
+            case "c":
+                webView.evaluateJavaScript("window.getSelection().toString()") { result, _ in
+                    if let text = result as? String, !text.isEmpty {
+                        let pasteboard = NSPasteboard.general
+                        pasteboard.clearContents()
+                        pasteboard.setString(text, forType: .string)
+                    }
+                }
+                return true
+            default:
+                break
+            }
+            return super.performKeyEquivalent(with: event)
+        }
+
         guard textView != nil, textView.isEditable else { return false }
 
         switch key.lowercased() {
