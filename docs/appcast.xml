@@ -4,19 +4,20 @@
         <title>Keystarter</title>
         <description>Most recent changes for Keystarter</description>
         <language>en</language>
-                <item>
-    <title>Version 0.1.31</title>
-    <pubDate>Wed, 16 Dec 2026 03:37:26 +0000</pubDate>
-    <sparkle:version>32</sparkle:version>
-    <sparkle:shortVersionString>0.1.31</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.31/Keystarter-0.1.31.zip"
-        sparkle:edSignature="xxdlikJzP+j/jyPesQukDO56To8BguFMi4CubnOKwZvyf31KMzTYdT0EcFs4O2U1s8tM6udfwZRxmGPhsV/fCA=="
-        length="4537379"
-        type="application/octet-stream"/>
-</item>
-<item>
+
+        <item>
+            <title>Version 0.1.31</title>
+            <pubDate>Wed, 16 Dec 2026 03:37:26 +0000</pubDate>
+            <sparkle:version>32</sparkle:version>
+            <sparkle:shortVersionString>0.1.31</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.31/Keystarter-0.1.31.zip"
+                sparkle:edSignature="xxdlikJzP+j/jyPesQukDO56To8BguFMi4CubnOKwZvyf31KMzTYdT0EcFs4O2U1s8tM6udfwZRxmGPhsV/fCA=="
+                length="4537379"
+                type="application/octet-stream"/>
+        </item>
+        <item>
             <title>Version 0.1.30</title>
             <pubDate>Tue, 15 Dec 2026 04:47:59 +0000</pubDate>
             <sparkle:version>31</sparkle:version>
