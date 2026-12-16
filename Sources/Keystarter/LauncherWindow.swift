@@ -1365,6 +1365,7 @@ final class LauncherWindow: NSWindow {
             "/Applications/Utilities",
             "/System/Applications",
             "/System/Applications/Utilities",
+            "/System/Library/CoreServices/Applications",
             // Xcode bundled tools (Icon Composer, Instruments, etc.)
             "/Applications/Xcode.app/Contents/Applications",
             NSHomeDirectory() + "/Applications"
