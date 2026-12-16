@@ -122,7 +122,7 @@ jobs:
         build = "${{ steps.sign.outputs.build }}"
         date_str = datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000")
 
-        # Build the new item with proper formatting
+        # Build the new item with proper formatting (8 spaces indent)
         new_item = f'''        <item>
             <title>Version {version}</title>
             <pubDate>{date_str}</pubDate>
@@ -144,7 +144,8 @@ jobs:
         match = re.search(r'<item>', content)
         if match:
             pos = match.start()
-            content = content[:pos] + new_item + '\n        ' + content[pos:]
+            # Insert new_item + newline before existing <item>, no extra indent
+            content = content[:pos] + new_item + '\n' + content[pos:]
         else:
             # No existing items, insert after <language>
             content = re.sub(
