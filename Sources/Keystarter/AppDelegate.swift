@@ -41,8 +41,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Initialize status bar modules (must be done before settings window)
         _ = StatusItemController.shared
         
-        // Start running app monitoring (every hour)
-        startRunningAppMonitoring()
+        // Start clipboard cleanup timer (runs once per day internally)
+        startClipboardCleanupTimer()
 
         // Create the launcher window (hidden initially)
         launcherWindow = LauncherWindow()
@@ -1001,6 +1001,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Clipboard Cleanup
 
     private let clipboardCleanupKey = "keystarter.clipboard.lastCleanup"
+    private var clipboardCleanupTimer: Timer?
+
+    private func startClipboardCleanupTimer() {
+        // Check every 6 hours (cleanup runs once per day internally)
+        clipboardCleanupTimer = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { [weak self] _ in
+            self?.checkClipboardCleanup()
+        }
+        // Also check immediately on launch
+        checkClipboardCleanup()
+    }
 
     private func checkClipboardCleanup() {
         let now = Date()
@@ -1014,66 +1024,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 print("[Clipboard] Daily cleanup: removed \(deleted) entries older than 30 days")
             }
             UserDefaults.standard.set(now, forKey: clipboardCleanupKey)
-        }
-    }
-
-    // MARK: - Running App Monitoring
-    
-    private var runningAppTimer: Timer?
-    
-    private func startRunningAppMonitoring() {
-        // Check running apps every hour
-        runningAppTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
-            self?.recordRunningApps()
-            self?.checkClipboardCleanup()  // Check daily (internal logic handles 24h interval)
-        }
-
-        // Also check immediately on launch
-        recordRunningApps()
-    }
-    
-    private func recordRunningApps() {
-        let workspace = NSWorkspace.shared
-        let fileManager = FileManager.default
-
-        for app in workspace.runningApplications {
-            // Skip our own app only
-            guard app.bundleIdentifier != Bundle.main.bundleIdentifier else { continue }
-
-            // Only record apps that appear in UI (not background daemons)
-            guard app.activationPolicy == .regular else { continue }
-
-            // Record the app path to boost its frequency
-            if let url = app.bundleURL {
-                var pathsToRecord: [String] = []
-                pathsToRecord.append(url.path)
-
-                // Also record common symlink locations
-                let appName = url.lastPathComponent
-
-                // Check /Applications
-                let appPath = "/Applications/\(appName)"
-                if fileManager.fileExists(atPath: appPath) {
-                    pathsToRecord.append(appPath)
-                }
-
-                // Check ~/Applications
-                let homeAppPath = NSHomeDirectory() + "/Applications/\(appName)"
-                if fileManager.fileExists(atPath: homeAppPath) {
-                    pathsToRecord.append(homeAppPath)
-                }
-
-                // Check /System/Applications
-                let systemAppPath = "/System/Applications/\(appName)"
-                if fileManager.fileExists(atPath: systemAppPath) {
-                    pathsToRecord.append(systemAppPath)
-                }
-
-                // Record all possible paths
-                for path in pathsToRecord {
-                    LaunchHistory.shared.record(identifier: path)
-                }
-            }
         }
     }
 
