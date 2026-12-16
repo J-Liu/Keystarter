@@ -4,354 +4,354 @@
         <title>Keystarter</title>
         <description>Most recent changes for Keystarter</description>
         <language>en</language>
-                <item>
-    <title>Version 0.1.30</title>
-    <pubDate>Tue, 15 Dec 2026 04:47:59 +0000</pubDate>
-    <sparkle:version>31</sparkle:version>
-    <sparkle:shortVersionString>0.1.30</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.30/Keystarter-0.1.30.zip"
-        sparkle:edSignature="Lqn8XHIfEdg/0A/Co/is8NC7/i6RORaPHuDlnfiwvMyNVdG0erwMNZUnjkXNJKpKAGsOYJ5FtkBwmSJQJsl3Aw=="
-        length="4537057"
-        type="application/octet-stream"/>
-</item>
         <item>
-    <title>Version 0.1.29</title>
-    <pubDate>Mon, 14 Dec 2026 05:32:27 +0000</pubDate>
-    <sparkle:version>30</sparkle:version>
-    <sparkle:shortVersionString>0.1.29</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.29/Keystarter-0.1.29.zip"
-        sparkle:edSignature="J5tTwD9bkbIZISrlg4rxr/4Bc62Eo7Wl5UklM/LKnPMwRAeA3cleNaiKkYEaZj4j+hARlrBg8UHOLZxaWArlAQ=="
-        length="4444376"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.30</title>
+            <pubDate>Tue, 15 Dec 2026 04:47:59 +0000</pubDate>
+            <sparkle:version>31</sparkle:version>
+            <sparkle:shortVersionString>0.1.30</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.30/Keystarter-0.1.30.zip"
+                sparkle:edSignature="Lqn8XHIfEdg/0A/Co/is8NC7/i6RORaPHuDlnfiwvMyNVdG0erwMNZUnjkXNJKpKAGsOYJ5FtkBwmSJQJsl3Aw=="
+                length="4537057"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.28</title>
-    <pubDate>Sun, 13 Dec 2026 07:41:19 +0000</pubDate>
-    <sparkle:version>29</sparkle:version>
-    <sparkle:shortVersionString>0.1.28</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.28/Keystarter-0.1.28.zip"
-        sparkle:edSignature="4PSl4VnU7lpa7aa7xw0KDvWxXOdj4aBqz9jt3DRiDLQqSmSWH44RT/BbGB2p+Kc+MuwngLNpfXrcV9PMSa5ODA=="
-        length="4444434"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.29</title>
+            <pubDate>Mon, 14 Dec 2026 05:32:27 +0000</pubDate>
+            <sparkle:version>30</sparkle:version>
+            <sparkle:shortVersionString>0.1.29</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.29/Keystarter-0.1.29.zip"
+                sparkle:edSignature="J5tTwD9bkbIZISrlg4rxr/4Bc62Eo7Wl5UklM/LKnPMwRAeA3cleNaiKkYEaZj4j+hARlrBg8UHOLZxaWArlAQ=="
+                length="4444376"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.27</title>
-    <pubDate>Fri, 11 Dec 2026 11:43:44 +0000</pubDate>
-    <sparkle:version>28</sparkle:version>
-    <sparkle:shortVersionString>0.1.27</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.27/Keystarter-0.1.27.zip"
-        sparkle:edSignature="OGyZGRhyuavIgs9lmtIplvwj/T2nNQk1ZQh2oi6fnomnMPwIaOrODNsR4bstfRone51MeizS4niYB5NGK6O2Cg=="
-        length="4443096"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.28</title>
+            <pubDate>Sun, 13 Dec 2026 07:41:19 +0000</pubDate>
+            <sparkle:version>29</sparkle:version>
+            <sparkle:shortVersionString>0.1.28</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.28/Keystarter-0.1.28.zip"
+                sparkle:edSignature="4PSl4VnU7lpa7aa7xw0KDvWxXOdj4aBqz9jt3DRiDLQqSmSWH44RT/BbGB2p+Kc+MuwngLNpfXrcV9PMSa5ODA=="
+                length="4444434"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.26</title>
-    <pubDate>Thu, 10 Dec 2026 08:44:28 +0000</pubDate>
-    <sparkle:version>27</sparkle:version>
-    <sparkle:shortVersionString>0.1.26</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.26/Keystarter-0.1.26.zip"
-        sparkle:edSignature="k14uMI+MdFoyCu+eal5tDG9hAQRQJyXUa+ws7HjI/ltb7/uvoN6GZJXbCh6FprFVcn714FUih8Z3SmMRrib9Bg=="
-        length="4405869"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.27</title>
+            <pubDate>Fri, 11 Dec 2026 11:43:44 +0000</pubDate>
+            <sparkle:version>28</sparkle:version>
+            <sparkle:shortVersionString>0.1.27</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.27/Keystarter-0.1.27.zip"
+                sparkle:edSignature="OGyZGRhyuavIgs9lmtIplvwj/T2nNQk1ZQh2oi6fnomnMPwIaOrODNsR4bstfRone51MeizS4niYB5NGK6O2Cg=="
+                length="4443096"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.25</title>
-    <pubDate>Tue, 08 Dec 2026 10:41:22 +0000</pubDate>
-    <sparkle:version>26</sparkle:version>
-    <sparkle:shortVersionString>0.1.25</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.25/Keystarter-0.1.25.zip"
-        sparkle:edSignature="uLDfjZN0g8KpiQsycWhHa2tGnAKF4RIyXPBZSRWpZt96/4H5QLhhpQlFpsujnZSCmG2OLbly/jdrP6N3YEQtDQ=="
-        length="4397744"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.26</title>
+            <pubDate>Thu, 10 Dec 2026 08:44:28 +0000</pubDate>
+            <sparkle:version>27</sparkle:version>
+            <sparkle:shortVersionString>0.1.26</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.26/Keystarter-0.1.26.zip"
+                sparkle:edSignature="k14uMI+MdFoyCu+eal5tDG9hAQRQJyXUa+ws7HjI/ltb7/uvoN6GZJXbCh6FprFVcn714FUih8Z3SmMRrib9Bg=="
+                length="4405869"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.24</title>
-    <pubDate>Sun, 06 Dec 2026 12:09:37 +0000</pubDate>
-    <sparkle:version>25</sparkle:version>
-    <sparkle:shortVersionString>0.1.24</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.24/Keystarter-0.1.24.zip"
-        sparkle:edSignature="xt5xWawYyHUSe3WVFsR/ecD9eOn+NVEeXQEQsul6LmcROPFpziEZfJgmkCM0Y6GaRrlM9AwIMxkAt0CGEce9BQ=="
-        length="4397727"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.25</title>
+            <pubDate>Tue, 08 Dec 2026 10:41:22 +0000</pubDate>
+            <sparkle:version>26</sparkle:version>
+            <sparkle:shortVersionString>0.1.25</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.25/Keystarter-0.1.25.zip"
+                sparkle:edSignature="uLDfjZN0g8KpiQsycWhHa2tGnAKF4RIyXPBZSRWpZt96/4H5QLhhpQlFpsujnZSCmG2OLbly/jdrP6N3YEQtDQ=="
+                length="4397744"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.23</title>
-    <pubDate>Sat, 05 Dec 2026 14:30:27 +0000</pubDate>
-    <sparkle:version>24</sparkle:version>
-    <sparkle:shortVersionString>0.1.23</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.23/Keystarter-0.1.23.zip"
-        sparkle:edSignature="M8SNZZXtDKlPXMjanoMHroyeqcmrhqAzyHTDp/rW6gCEzao2OnGK1gfmsk9z7VqiTSZuWDBO8cHdVz15NBiqAQ=="
-        length="4396479"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.24</title>
+            <pubDate>Sun, 06 Dec 2026 12:09:37 +0000</pubDate>
+            <sparkle:version>25</sparkle:version>
+            <sparkle:shortVersionString>0.1.24</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.24/Keystarter-0.1.24.zip"
+                sparkle:edSignature="xt5xWawYyHUSe3WVFsR/ecD9eOn+NVEeXQEQsul6LmcROPFpziEZfJgmkCM0Y6GaRrlM9AwIMxkAt0CGEce9BQ=="
+                length="4397727"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.22</title>
-    <pubDate>Fri, 04 Dec 2026 11:55:41 +0000</pubDate>
-    <sparkle:version>23</sparkle:version>
-    <sparkle:shortVersionString>0.1.22</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.22/Keystarter-0.1.22.zip"
-        sparkle:edSignature="8OvDbWX6hk8mTX4F3fZuSrTEF0LMKccutdgSuXKu88JCNrCU4LEnP2ZYxQKFqzgLtMQdp9BelvyJH1EwQ5LeAg=="
-        length="4392824"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.23</title>
+            <pubDate>Sat, 05 Dec 2026 14:30:27 +0000</pubDate>
+            <sparkle:version>24</sparkle:version>
+            <sparkle:shortVersionString>0.1.23</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.23/Keystarter-0.1.23.zip"
+                sparkle:edSignature="M8SNZZXtDKlPXMjanoMHroyeqcmrhqAzyHTDp/rW6gCEzao2OnGK1gfmsk9z7VqiTSZuWDBO8cHdVz15NBiqAQ=="
+                length="4396479"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.21</title>
-    <pubDate>Tue, 01 Dec 2026 14:49:27 +0000</pubDate>
-    <sparkle:version>22</sparkle:version>
-    <sparkle:shortVersionString>0.1.21</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.21/Keystarter-0.1.21.zip"
-        sparkle:edSignature="YjIQQHVkmQp+4v2HYr0AAdCA5kenMVm9rz641+WowrNpFEgYPJz+PWhi517zVlKuFeDgcjpq4ewzXcPvXl0IAA=="
-        length="4394244"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.22</title>
+            <pubDate>Fri, 04 Dec 2026 11:55:41 +0000</pubDate>
+            <sparkle:version>23</sparkle:version>
+            <sparkle:shortVersionString>0.1.22</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.22/Keystarter-0.1.22.zip"
+                sparkle:edSignature="8OvDbWX6hk8mTX4F3fZuSrTEF0LMKccutdgSuXKu88JCNrCU4LEnP2ZYxQKFqzgLtMQdp9BelvyJH1EwQ5LeAg=="
+                length="4392824"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.20</title>
-    <pubDate>Mon, 30 Nov 2026 08:00:05 +0000</pubDate>
-    <sparkle:version>21</sparkle:version>
-    <sparkle:shortVersionString>0.1.20</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.20/Keystarter-0.1.20.zip"
-        sparkle:edSignature="MYW8BCL2iu+14/FAhEq3CbyTQkKtyoyUQriDu6tB4WXzZPdQom1byiTb4PtivpVAyfjfw2ZvU3K7NpFQ6HWbAw=="
-        length="4393578"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.21</title>
+            <pubDate>Tue, 01 Dec 2026 14:49:27 +0000</pubDate>
+            <sparkle:version>22</sparkle:version>
+            <sparkle:shortVersionString>0.1.21</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.21/Keystarter-0.1.21.zip"
+                sparkle:edSignature="YjIQQHVkmQp+4v2HYr0AAdCA5kenMVm9rz641+WowrNpFEgYPJz+PWhi517zVlKuFeDgcjpq4ewzXcPvXl0IAA=="
+                length="4394244"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.19</title>
-    <pubDate>Wed, 25 Nov 2026 16:50:17 +0000</pubDate>
-    <sparkle:version>20</sparkle:version>
-    <sparkle:shortVersionString>0.1.19</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.19/Keystarter-0.1.19.zip"
-        sparkle:edSignature="JDC4L8M6YIcIYXQkWm4Enzj+oh+xK3dy/B3ca5cMDe6fRdiVXF3xEMT4VwgCIbRjX+ZCx8yvdmJNuEHhXgf4Bg=="
-        length="4391526"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.20</title>
+            <pubDate>Mon, 30 Nov 2026 08:00:05 +0000</pubDate>
+            <sparkle:version>21</sparkle:version>
+            <sparkle:shortVersionString>0.1.20</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.20/Keystarter-0.1.20.zip"
+                sparkle:edSignature="MYW8BCL2iu+14/FAhEq3CbyTQkKtyoyUQriDu6tB4WXzZPdQom1byiTb4PtivpVAyfjfw2ZvU3K7NpFQ6HWbAw=="
+                length="4393578"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.18</title>
-    <pubDate>Wed, 18 Nov 2026 04:09:13 +0000</pubDate>
-    <sparkle:version>19</sparkle:version>
-    <sparkle:shortVersionString>0.1.18</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.18/Keystarter-0.1.18.zip"
-        sparkle:edSignature="nIojmo2g7816MHnjvokIytcmYNsyExdHzMnBEzT1yk+GgXnkNeKPzvNePi1yc0acbUHEyYfNJAyHg889M7PKAg=="
-        length="4351247"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.19</title>
+            <pubDate>Wed, 25 Nov 2026 16:50:17 +0000</pubDate>
+            <sparkle:version>20</sparkle:version>
+            <sparkle:shortVersionString>0.1.19</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.19/Keystarter-0.1.19.zip"
+                sparkle:edSignature="JDC4L8M6YIcIYXQkWm4Enzj+oh+xK3dy/B3ca5cMDe6fRdiVXF3xEMT4VwgCIbRjX+ZCx8yvdmJNuEHhXgf4Bg=="
+                length="4391526"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.17</title>
-    <pubDate>Fri, 13 Nov 2026 17:35:04 +0000</pubDate>
-    <sparkle:version>18</sparkle:version>
-    <sparkle:shortVersionString>0.1.17</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.17/Keystarter-0.1.17.zip"
-        sparkle:edSignature="xHB9D1sDzDzB3v9C8+xax92tAGUHgavs++zZPcwKllpBuwpf0JUpi4lm4fSyngahjMWhp1R1zP1byWT+TdECCg=="
-        length="4352777"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.18</title>
+            <pubDate>Wed, 18 Nov 2026 04:09:13 +0000</pubDate>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>0.1.18</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.18/Keystarter-0.1.18.zip"
+                sparkle:edSignature="nIojmo2g7816MHnjvokIytcmYNsyExdHzMnBEzT1yk+GgXnkNeKPzvNePi1yc0acbUHEyYfNJAyHg889M7PKAg=="
+                length="4351247"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.16</title>
-    <pubDate>Thu, 12 Nov 2026 15:00:58 +0000</pubDate>
-    <sparkle:version>17</sparkle:version>
-    <sparkle:shortVersionString>0.1.16</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.16/Keystarter-0.1.16.zip"
-        sparkle:edSignature="Zo76QV9DlpFRRG2dGe4r/I7da1GdBzNdDy+GOPt+fzNbTC9qwiJikJkTYD0BHwdLUpHis6+8/El7piK20a2KBw=="
-        length="4350738"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.17</title>
+            <pubDate>Fri, 13 Nov 2026 17:35:04 +0000</pubDate>
+            <sparkle:version>18</sparkle:version>
+            <sparkle:shortVersionString>0.1.17</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.17/Keystarter-0.1.17.zip"
+                sparkle:edSignature="xHB9D1sDzDzB3v9C8+xax92tAGUHgavs++zZPcwKllpBuwpf0JUpi4lm4fSyngahjMWhp1R1zP1byWT+TdECCg=="
+                length="4352777"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.15</title>
-    <pubDate>Wed, 11 Nov 2026 12:48:01 +0000</pubDate>
-    <sparkle:version>16</sparkle:version>
-    <sparkle:shortVersionString>0.1.15</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.15/Keystarter-0.1.15.zip"
-        sparkle:edSignature="sCflbEaJXEn6fsaU06JmlFl8ioPcrdM2SNqzHqxOwrqgMg5X/Few4FI6oDZadMGQtRF/xsSBaRQSmA8hfYylCQ=="
-        length="4351051"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.16</title>
+            <pubDate>Thu, 12 Nov 2026 15:00:58 +0000</pubDate>
+            <sparkle:version>17</sparkle:version>
+            <sparkle:shortVersionString>0.1.16</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.16/Keystarter-0.1.16.zip"
+                sparkle:edSignature="Zo76QV9DlpFRRG2dGe4r/I7da1GdBzNdDy+GOPt+fzNbTC9qwiJikJkTYD0BHwdLUpHis6+8/El7piK20a2KBw=="
+                length="4350738"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.14</title>
-    <pubDate>Sat, 07 Nov 2026 04:55:02 +0000</pubDate>
-    <sparkle:version>15</sparkle:version>
-    <sparkle:shortVersionString>0.1.14</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.14/Keystarter-0.1.14.zip"
-        sparkle:edSignature="z1ohcCtBdcf+K2Kts8zxKz9M/VBbnWuF4x/lMijudCMFucgBLeEsfPL7hn9+uBWLbLDFVhkqDhNJCfUGxEO9BQ=="
-        length="4351108"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.15</title>
+            <pubDate>Wed, 11 Nov 2026 12:48:01 +0000</pubDate>
+            <sparkle:version>16</sparkle:version>
+            <sparkle:shortVersionString>0.1.15</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.15/Keystarter-0.1.15.zip"
+                sparkle:edSignature="sCflbEaJXEn6fsaU06JmlFl8ioPcrdM2SNqzHqxOwrqgMg5X/Few4FI6oDZadMGQtRF/xsSBaRQSmA8hfYylCQ=="
+                length="4351051"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.13</title>
-    <pubDate>Thu, 05 Nov 2026 15:38:18 +0000</pubDate>
-    <sparkle:version>14</sparkle:version>
-    <sparkle:shortVersionString>0.1.13</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.13/Keystarter-0.1.13.zip"
-        sparkle:edSignature="ozrrH/e/z+GNDI8ah9TXMsBcBntyqTUorb2BSU2YpOdqoDn5LfVh0BX/lV3aF02cUgoIzs8hk1L2BKZrlvG4Dw=="
-        length="4351012"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.14</title>
+            <pubDate>Sat, 07 Nov 2026 04:55:02 +0000</pubDate>
+            <sparkle:version>15</sparkle:version>
+            <sparkle:shortVersionString>0.1.14</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.14/Keystarter-0.1.14.zip"
+                sparkle:edSignature="z1ohcCtBdcf+K2Kts8zxKz9M/VBbnWuF4x/lMijudCMFucgBLeEsfPL7hn9+uBWLbLDFVhkqDhNJCfUGxEO9BQ=="
+                length="4351108"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.12</title>
-    <pubDate>Wed, 04 Nov 2026 05:34:30 +0000</pubDate>
-    <sparkle:version>13</sparkle:version>
-    <sparkle:shortVersionString>0.1.12</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.12/Keystarter-0.1.12.zip"
-        sparkle:edSignature="8b+Oqt9+DY1sLMsUfvurZGcYJ7JhXssJQffLWgzM5nF0S5O5AYev5K9LJwWFmC1JDoG97QnVWaiXt8lEl3KQAA=="
-        length="4346241"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.13</title>
+            <pubDate>Thu, 05 Nov 2026 15:38:18 +0000</pubDate>
+            <sparkle:version>14</sparkle:version>
+            <sparkle:shortVersionString>0.1.13</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.13/Keystarter-0.1.13.zip"
+                sparkle:edSignature="ozrrH/e/z+GNDI8ah9TXMsBcBntyqTUorb2BSU2YpOdqoDn5LfVh0BX/lV3aF02cUgoIzs8hk1L2BKZrlvG4Dw=="
+                length="4351012"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.11</title>
-    <pubDate>Tue, 03 Nov 2026 07:52:50 +0000</pubDate>
-    <sparkle:version>12</sparkle:version>
-    <sparkle:shortVersionString>0.1.11</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.11/Keystarter-0.1.11.zip"
-        sparkle:edSignature="vyGUbTYCPP5xyCUQBAMzGUgy9dTN1Atxw2bUd1V0geNHV1MbkD5HjUWGUByoJitQimQ2fwzsRaqeBsR8HRpDBQ=="
-        length="4343333"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.12</title>
+            <pubDate>Wed, 04 Nov 2026 05:34:30 +0000</pubDate>
+            <sparkle:version>13</sparkle:version>
+            <sparkle:shortVersionString>0.1.12</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.12/Keystarter-0.1.12.zip"
+                sparkle:edSignature="8b+Oqt9+DY1sLMsUfvurZGcYJ7JhXssJQffLWgzM5nF0S5O5AYev5K9LJwWFmC1JDoG97QnVWaiXt8lEl3KQAA=="
+                length="4346241"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.10</title>
-    <pubDate>Sun, 01 Nov 2026 23:06:46 +0000</pubDate>
-    <sparkle:version>11</sparkle:version>
-    <sparkle:shortVersionString>0.1.10</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.10/Keystarter-0.1.10.zip"
-        sparkle:edSignature="PtyeSijr3q3scrihLdxT+mOk8d32jjyFFdSQ6GaW8kaB796GuW10ShAjY2UOof22sv8zYjCXtVeRxum1YPy4Cw=="
-        length="4342826"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.11</title>
+            <pubDate>Tue, 03 Nov 2026 07:52:50 +0000</pubDate>
+            <sparkle:version>12</sparkle:version>
+            <sparkle:shortVersionString>0.1.11</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.11/Keystarter-0.1.11.zip"
+                sparkle:edSignature="vyGUbTYCPP5xyCUQBAMzGUgy9dTN1Atxw2bUd1V0geNHV1MbkD5HjUWGUByoJitQimQ2fwzsRaqeBsR8HRpDBQ=="
+                length="4343333"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.9</title>
-    <pubDate>Sat, 31 Oct 2026 07:50:25 +0000</pubDate>
-    <sparkle:version>10</sparkle:version>
-    <sparkle:shortVersionString>0.1.9</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.9/Keystarter-0.1.9.zip"
-        sparkle:edSignature="fayTHT088QE5dUXDQgUp33dAH3Rsw6uv0OXoywuWc4lvraaK63/8SBY+xMaAZHjrFeV/5k9bQ6p7KJsoLGOLCA=="
-        length="4341214"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.10</title>
+            <pubDate>Sun, 01 Nov 2026 23:06:46 +0000</pubDate>
+            <sparkle:version>11</sparkle:version>
+            <sparkle:shortVersionString>0.1.10</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.10/Keystarter-0.1.10.zip"
+                sparkle:edSignature="PtyeSijr3q3scrihLdxT+mOk8d32jjyFFdSQ6GaW8kaB796GuW10ShAjY2UOof22sv8zYjCXtVeRxum1YPy4Cw=="
+                length="4342826"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.8</title>
-    <pubDate>Thu, 29 Oct 2026 16:57:07 +0000</pubDate>
-    <sparkle:version>9</sparkle:version>
-    <sparkle:shortVersionString>0.1.8</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.8/Keystarter-0.1.8.zip"
-        sparkle:edSignature="0QO0So+82CqBBH3ufz1gtUEp58RLozxaO3DQJ0Vzzwh8zyiRQFeqWDc3p3Siyycs74sQdfeURtRRzYI9nFkZAg=="
-        length="4334712"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.9</title>
+            <pubDate>Sat, 31 Oct 2026 07:50:25 +0000</pubDate>
+            <sparkle:version>10</sparkle:version>
+            <sparkle:shortVersionString>0.1.9</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.9/Keystarter-0.1.9.zip"
+                sparkle:edSignature="fayTHT088QE5dUXDQgUp33dAH3Rsw6uv0OXoywuWc4lvraaK63/8SBY+xMaAZHjrFeV/5k9bQ6p7KJsoLGOLCA=="
+                length="4341214"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.7</title>
-    <pubDate>Wed, 28 Oct 2026 23:59:26 +0000</pubDate>
-    <sparkle:version>8</sparkle:version>
-    <sparkle:shortVersionString>0.1.7</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.7/Keystarter-0.1.7.zip"
-        sparkle:edSignature="QDTBy73cbIshkcGIHzw6HUE8GyqK9JArXAA0VQdQ8FUY+zg14v12tci1EIo1LMxgIExtqnpwYB7536PEGPy2Cg=="
-        length="6319502"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.8</title>
+            <pubDate>Thu, 29 Oct 2026 16:57:07 +0000</pubDate>
+            <sparkle:version>9</sparkle:version>
+            <sparkle:shortVersionString>0.1.8</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.8/Keystarter-0.1.8.zip"
+                sparkle:edSignature="0QO0So+82CqBBH3ufz1gtUEp58RLozxaO3DQJ0Vzzwh8zyiRQFeqWDc3p3Siyycs74sQdfeURtRRzYI9nFkZAg=="
+                length="4334712"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.6</title>
-    <pubDate>Tue, 27 Oct 2026 21:23:10 +0000</pubDate>
-    <sparkle:version>7</sparkle:version>
-    <sparkle:shortVersionString>0.1.6</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.6/Keystarter-0.1.6.zip"
-        sparkle:edSignature="Sf0gN2YAyASTA3AFJru+aGmjWnTe5fbAi03yYKy8LOlZ9x01cWWVaH1g5KBGmx2bj6qDUM7uEcwBY7HoZxbGCw=="
-        length="6319561"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.7</title>
+            <pubDate>Wed, 28 Oct 2026 23:59:26 +0000</pubDate>
+            <sparkle:version>8</sparkle:version>
+            <sparkle:shortVersionString>0.1.7</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.7/Keystarter-0.1.7.zip"
+                sparkle:edSignature="QDTBy73cbIshkcGIHzw6HUE8GyqK9JArXAA0VQdQ8FUY+zg14v12tci1EIo1LMxgIExtqnpwYB7536PEGPy2Cg=="
+                length="6319502"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.5</title>
-    <pubDate>Tue, 27 Oct 2026 00:04:07 +0000</pubDate>
-    <sparkle:version>6</sparkle:version>
-    <sparkle:shortVersionString>0.1.5</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.5/Keystarter-0.1.5.zip"
-        sparkle:edSignature="JM9oOi/pywHwNEiG2oh+96OaqKTyJi5vn8Ne2i1GwCMMGTQoBTeNAdkDB5PUhFNmxIm75zrgIBvegCM3uLYTAw=="
-        length="6317369"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.6</title>
+            <pubDate>Tue, 27 Oct 2026 21:23:10 +0000</pubDate>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>0.1.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.6/Keystarter-0.1.6.zip"
+                sparkle:edSignature="Sf0gN2YAyASTA3AFJru+aGmjWnTe5fbAi03yYKy8LOlZ9x01cWWVaH1g5KBGmx2bj6qDUM7uEcwBY7HoZxbGCw=="
+                length="6319561"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.4</title>
-    <pubDate>Sat, 17 Oct 2026 09:43:32 +0000</pubDate>
-    <sparkle:version>5</sparkle:version>
-    <sparkle:shortVersionString>0.1.4</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.4/Keystarter-0.1.4.zip"
-        sparkle:edSignature="s/nZcZRwoiIaeFZLUDtcmGwVbSOm/+nw0lGFQhrgE+ZFmrrO33k5gOGD1fBkyTozrQsTUlCvMLyc6CS0+SmfAA=="
-        length="6309402"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.5</title>
+            <pubDate>Tue, 27 Oct 2026 00:04:07 +0000</pubDate>
+            <sparkle:version>6</sparkle:version>
+            <sparkle:shortVersionString>0.1.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.5/Keystarter-0.1.5.zip"
+                sparkle:edSignature="JM9oOi/pywHwNEiG2oh+96OaqKTyJi5vn8Ne2i1GwCMMGTQoBTeNAdkDB5PUhFNmxIm75zrgIBvegCM3uLYTAw=="
+                length="6317369"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.3</title>
-    <pubDate>Fri, 09 Oct 2026 08:35:18 +0000</pubDate>
-    <sparkle:version>4</sparkle:version>
-    <sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.3/Keystarter-0.1.3.zip"
-        sparkle:edSignature="HkFfpFfwTAB82IAaUnUnxdZJ6gYw7/SYM+tD9twgXgZLa/jN0Y1ltuGPSILv2oansCuwQ4oQIixm6/OBfhQrCQ=="
-        length="6285752"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.4</title>
+            <pubDate>Sat, 17 Oct 2026 09:43:32 +0000</pubDate>
+            <sparkle:version>5</sparkle:version>
+            <sparkle:shortVersionString>0.1.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.4/Keystarter-0.1.4.zip"
+                sparkle:edSignature="s/nZcZRwoiIaeFZLUDtcmGwVbSOm/+nw0lGFQhrgE+ZFmrrO33k5gOGD1fBkyTozrQsTUlCvMLyc6CS0+SmfAA=="
+                length="6309402"
+                type="application/octet-stream"/>
+        </item>
         <item>
-    <title>Version 0.1.2</title>
-    <pubDate>Thu, 01 Oct 2026 14:24:32 +0000</pubDate>
-    <sparkle:version>3</sparkle:version>
-    <sparkle:shortVersionString>0.1.2</sparkle:shortVersionString>
-    <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-    <enclosure
-        url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.2/Keystarter-0.1.2.zip"
-        sparkle:edSignature="MuNVJ67MrjHVXN6eZdOsphMOBk8JYrJ4SxwloqvxqGPwIP0Z4H3/D1tqDoFxRbYFSbWCfdMiPFleX7zLkEwQAQ=="
-        length="6243539"
-        type="application/octet-stream"/>
-</item>
+            <title>Version 0.1.3</title>
+            <pubDate>Fri, 09 Oct 2026 08:35:18 +0000</pubDate>
+            <sparkle:version>4</sparkle:version>
+            <sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.3/Keystarter-0.1.3.zip"
+                sparkle:edSignature="HkFfpFfwTAB82IAaUnUnxdZJ6gYw7/SYM+tD9twgXgZLa/jN0Y1ltuGPSILv2oansCuwQ4oQIixm6/OBfhQrCQ=="
+                length="6285752"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Version 0.1.2</title>
+            <pubDate>Thu, 01 Oct 2026 14:24:32 +0000</pubDate>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>0.1.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/J-Liu/Keystarter/releases/download/v0.1.2/Keystarter-0.1.2.zip"
+                sparkle:edSignature="MuNVJ67MrjHVXN6eZdOsphMOBk8JYrJ4SxwloqvxqGPwIP0Z4H3/D1tqDoFxRbYFSbWCfdMiPFleX7zLkEwQAQ=="
+                length="6243539"
+                type="application/octet-stream"/>
+        </item>
         <item>
             <title>Version 0.1.1</title>
             <pubDate>Mon, 28 Sep 2026 07:51:01 +0000</pubDate>
