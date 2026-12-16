@@ -152,6 +152,11 @@ public final class NoteWindow: NSPanel {
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
         textView.textContainerInset = NSSize(width: 7, height: 5)
+        
+        // Make text container width track the scroll view width
+        textView.textContainer?.widthTracksTextView = true
+        textView.textContainer?.containerSize = NSSize(width: windowWidth - 24, height: .greatestFiniteMagnitude)
+        textView.autoresizingMask = [.width, .height]
 
         scrollView.documentView = textView
 

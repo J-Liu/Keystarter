@@ -130,6 +130,8 @@ final class AppDownloadProgress {
     // MARK: - File System Monitoring
     
     private func startMonitoring() {
+        NSLog("[AppDownloadProgress] Starting monitoring...")
+        
         // Monitor /Applications for .download and .isInbound files
         let appDirs = [
             "/Applications",
@@ -137,11 +139,13 @@ final class AppDownloadProgress {
         ]
         
         for dir in appDirs {
+            NSLog("[AppDownloadProgress] Monitoring directory: \(dir)")
             monitorDirectory(dir)
         }
         
         // Initial scan for existing downloads
         scanForDownloads()
+        NSLog("[AppDownloadProgress] Initial scan complete")
     }
     
     private func monitorDirectory(_ path: String) {
@@ -176,13 +180,24 @@ final class AppDownloadProgress {
         var activeDownloads: Set<String> = []
         
         for dir in appDirs {
-            guard let contents = try? fileManager.contentsOfDirectory(atPath: dir) else { continue }
+            guard let contents = try? fileManager.contentsOfDirectory(atPath: dir) else {
+                NSLog("[AppDownloadProgress] Cannot read directory: \(dir)")
+                continue
+            }
+            
+            // Log all files that might be download-related
+            for item in contents {
+                if item.hasSuffix(".download") || item.hasSuffix(".isInbound") || item.hasSuffix(".partial") || item.hasSuffix(".downloading") || item.hasPrefix(".") || item.contains("Partial") {
+                    NSLog("[AppDownloadProgress] Found potential download file: \(item)")
+                }
+            }
             
             for item in contents {
                 let fullPath = dir + "/" + item
                 
                 // Check for .download suffix (App Store downloads) - Phase: Downloading
                 if item.hasSuffix(".download") || item.hasSuffix(".app.download") {
+                    NSLog("[AppDownloadProgress] Detected .download file: \(item)")
                     let targetAppPath = dir + "/" + item.replacingOccurrences(of: ".download", with: "")
                     
                     // Calculate progress from file size (0-80% for download phase)
@@ -190,6 +205,29 @@ final class AppDownloadProgress {
                        let totalSize = attrs[.size] as? Int64 {
                         let downloadProgress = estimateProgress(for: fullPath, currentSize: totalSize)
                         let overallProgress = downloadProgress * 0.8 // Download is 0-80%
+                        
+                        NSLog("[AppDownloadProgress] Download progress: \(Int(overallProgress * 100))% for \(targetAppPath)")
+                        
+                        lock.lock()
+                        downloads[targetAppPath] = DownloadInfo(appPath: targetAppPath, progress: overallProgress, phase: .downloading, startTime: Date())
+                        progressCallback?(targetAppPath, overallProgress)
+                        lock.unlock()
+                        
+                        activeDownloads.insert(targetAppPath)
+                    }
+                }
+                
+                // Check for .partial or .downloading files (alternative download formats)
+                if item.hasSuffix(".partial") || item.hasSuffix(".downloading") {
+                    NSLog("[AppDownloadProgress] Detected partial/downloading file: \(item)")
+                    // Extract app name (remove extension)
+                    let baseName = item.components(separatedBy: ".").dropLast().joined(separator: ".")
+                    let targetAppPath = dir + "/" + baseName
+                    
+                    if let attrs = try? fileManager.attributesOfItem(atPath: fullPath),
+                       let totalSize = attrs[.size] as? Int64 {
+                        let downloadProgress = estimateProgress(for: fullPath, currentSize: totalSize)
+                        let overallProgress = downloadProgress * 0.8
                         
                         lock.lock()
                         downloads[targetAppPath] = DownloadInfo(appPath: targetAppPath, progress: overallProgress, phase: .downloading, startTime: Date())
@@ -202,6 +240,7 @@ final class AppDownloadProgress {
                 
                 // Check for .isInbound files (App Store) - Phase: Verifying/Installing
                 if item.hasSuffix(".isInbound") {
+                    NSLog("[AppDownloadProgress] Detected .isInbound file: \(item)")
                     let appName = item.replacingOccurrences(of: ".isInbound", with: "")
                     let targetAppPath = dir + "/" + appName + ".app"
                     
@@ -211,6 +250,8 @@ final class AppDownloadProgress {
                     lock.lock()
                     let phase: InstallPhase = appExists ? .installing : .verifying
                     let progress = appExists ? 0.95 : 0.85
+                    
+                    NSLog("[AppDownloadProgress] \(appExists ? "Installing" : "Verifying"): \(targetAppPath)")
                     
                     downloads[targetAppPath] = DownloadInfo(appPath: targetAppPath, progress: progress, phase: phase, startTime: Date())
                     progressCallback?(targetAppPath, progress)
@@ -249,14 +290,24 @@ final class AppDownloadProgress {
         }
         updateDockProgress()
         lock.unlock()
+        
+        NSLog("[AppDownloadProgress] Active downloads: \(activeDownloads.count)")
     }
     
     private func updateDockProgress() {
-        guard let overall = getOverallProgress() else {
+        // This method may be called while holding the lock, so we use getOverallProgressInternal
+        guard let overall = getOverallProgressInternal() else {
             dockUpdateCallback?(1.0) // No downloads, hide progress
             return
         }
         dockUpdateCallback?(overall)
+    }
+    
+    /// Internal version that assumes lock is already held
+    private func getOverallProgressInternal() -> Double? {
+        let activeDownloads = downloads.filter { $0.value.phase != .completed }
+        guard !activeDownloads.isEmpty else { return nil }
+        return activeDownloads.values.map { $0.progress }.reduce(0, +) / Double(activeDownloads.count)
     }
     
     private func estimateProgress(for downloadPath: String, currentSize: Int64) -> Double {
