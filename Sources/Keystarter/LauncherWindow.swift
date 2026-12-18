@@ -1019,10 +1019,11 @@ final class LauncherWindow: NSWindow {
         let row = tableView.clickedRow
         guard row >= 0 && row < filteredResults.count else { return }
         let item = filteredResults[row]
-        let path = item.path
         hide()
         DispatchQueue.global(qos: .utility).async {
-            LaunchHistory.shared.record(identifier: path)
+            if item.type == .application {
+                LaunchHistory.shared.record(identifier: item.path)
+            }
         }
         item.execute()
     }
@@ -1032,10 +1033,11 @@ final class LauncherWindow: NSWindow {
         let row = tableView.selectedRow
         guard row >= 0 && row < filteredResults.count else { return }
         let item = filteredResults[row]
-        let path = item.path
         hide()
         DispatchQueue.global(qos: .utility).async {
-            LaunchHistory.shared.record(identifier: path)
+            if item.type == .application {
+                LaunchHistory.shared.record(identifier: item.path)
+            }
         }
         item.execute()
     }
@@ -1066,7 +1068,9 @@ final class LauncherWindow: NSWindow {
 
         // 3. Async: record history + launch app
         DispatchQueue.global(qos: .userInitiated).async {
-            LaunchHistory.shared.record(identifier: item.path)
+            if item.type == .application {
+                LaunchHistory.shared.record(identifier: item.path)
+            }
             LaunchHistory.shared.normalizeScores()
             DispatchQueue.main.async {
                 item.execute()
@@ -1089,7 +1093,9 @@ final class LauncherWindow: NSWindow {
 
         // 3. Async: record history + launch app
         DispatchQueue.global(qos: .userInitiated).async {
-            LaunchHistory.shared.record(identifier: item.path)
+            if item.type == .application {
+                LaunchHistory.shared.record(identifier: item.path)
+            }
             LaunchHistory.shared.normalizeScores()
             DispatchQueue.main.async {
                 item.execute()

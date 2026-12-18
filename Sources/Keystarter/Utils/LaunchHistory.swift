@@ -25,8 +25,10 @@ final class LaunchHistory {
         try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
         historyPath = dir + "/history.plist"
         load()
+    }
 
-        // Run cleanup once per day
+    /// Check if cleanup is needed (call on launcher show). Lightweight - just compares timestamps.
+    func checkCleanup() {
         let lastCleanup = UserDefaults.standard.object(forKey: cleanupKey) as? Date ?? .distantPast
         if Date().timeIntervalSince(lastCleanup) > 86400 {  // 24 hours
             DispatchQueue.global(qos: .utility).async { [weak self] in

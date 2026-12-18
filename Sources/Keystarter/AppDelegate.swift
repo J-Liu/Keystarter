@@ -1017,7 +1017,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let lastCleanup = UserDefaults.standard.object(forKey: clipboardCleanupKey) as? Date ?? .distantPast
         let hoursSinceLastCleanup = now.timeIntervalSince(lastCleanup) / 3600
 
-        // Run cleanup once per day (24 hours)
+        // Run clipboard cleanup once per day (24 hours)
         if hoursSinceLastCleanup >= 24 {
             let deleted = ClipboardManager.shared.db.deleteOlderThan(days: 30)
             if deleted > 0 {
@@ -1025,6 +1025,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             UserDefaults.standard.set(now, forKey: clipboardCleanupKey)
         }
+
+        // Also check history cleanup (has its own 24h interval internally)
+        LaunchHistory.shared.checkCleanup()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
