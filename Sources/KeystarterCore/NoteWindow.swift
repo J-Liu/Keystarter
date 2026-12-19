@@ -20,7 +20,9 @@ public final class NoteWindow: NSPanel {
     private var toggleButton: NSButton!
     private var titleBarContainer: NSView!
 
-    public static let defaultColor = NSColor(red: 1.0, green: 0.96, blue: 0.6, alpha: 1.0)
+    public static let defaultLightColor = NSColor(red: 1.0, green: 0.96, blue: 0.6, alpha: 1.0)
+    public static let defaultDarkColor = NSColor(red: 0.2, green: 0.22, blue: 0.25, alpha: 1.0)
+    public static let defaultColor = defaultLightColor  // Legacy compatibility
 
     public init(noteId: UUID) {
         self.noteId = noteId
@@ -46,8 +48,9 @@ public final class NoteWindow: NSPanel {
         titlebarAppearsTransparent = true
         titleVisibility = .hidden
         setContentBorderThickness(0, for: .minY)
-        
-        backgroundColor = NoteWindow.defaultColor
+
+        // Use appropriate default color for current appearance
+        backgroundColor = NoteWindow.getNoteColor()
 
         if let frameString = UserDefaults.standard.string(forKey: "note.\(noteId.uuidString).frame") {
             let frame = NSRectFromString(frameString)
@@ -57,6 +60,25 @@ public final class NoteWindow: NSPanel {
         }
 
         minSize = NSSize(width: 150, height: 100)
+
+        // Listen for appearance changes
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(systemAppearanceChanged),
+            name: NSNotification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil
+        )
+    }
+
+    @objc private func systemAppearanceChanged() {
+        // Only update if user hasn't set a custom color
+        if UserDefaults.standard.data(forKey: "note.color") == nil {
+            updateAppearance()
+        }
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
     
     private func setupTitleBar() {
@@ -147,8 +169,8 @@ public final class NoteWindow: NSPanel {
         textView.drawsBackground = true
         textView.backgroundColor = color
         textView.font = font
-        textView.textColor = .black
-        textView.insertionPointColor = .black
+        textView.textColor = .labelColor  // System-adaptive color
+        textView.insertionPointColor = .labelColor
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
         textView.textContainerInset = NSSize(width: 7, height: 5)
@@ -223,11 +245,14 @@ public final class NoteWindow: NSPanel {
     }
 
     public static func getNoteColor() -> NSColor {
+        // If user has custom color, use it
         if let colorData = UserDefaults.standard.data(forKey: "note.color"),
            let color = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: colorData) {
             return color
         }
-        return defaultColor
+        // Otherwise, return default based on appearance
+        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        return isDark ? defaultDarkColor : defaultLightColor
     }
 
     public static func getNoteFont() -> NSFont {
@@ -250,7 +275,13 @@ public final class NoteWindow: NSPanel {
         textView.backgroundColor = color
         textView.font = font
         backgroundColor = color
-        
+
+        // Set text color based on background luminance
+        let luminance = (color.redComponent * 0.299 + color.greenComponent * 0.587 + color.blueComponent * 0.114)
+        let textColor: NSColor = luminance < 0.5 ? .labelColor : NSColor(red: 0.2, green: 0.2, blue: 0.2, alpha: 1.0)
+        textView.textColor = textColor
+        textView.insertionPointColor = textColor
+
         if isPreviewMode {
             renderMarkdown()
         }
@@ -272,7 +303,16 @@ public final class NoteWindow: NSPanel {
     
     private func buildHTML(markdown: String, bgColor: NSColor, fontSize: CGFloat) -> String {
         let imagesPath = NoteDataManager.shared.imagesDirectory.path
-        
+
+        // Determine if background is dark (luminance < 0.5)
+        let luminance = (bgColor.redComponent * 0.299 + bgColor.greenComponent * 0.587 + bgColor.blueComponent * 0.114)
+        let isDark = luminance < 0.5
+        let textColor = isDark ? "#e0e0e0" : "#333"
+        let borderColor = isDark ? "#555" : "#999"
+        let hrColor = isDark ? "#444" : "#ccc"
+        let codeBg = isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)"
+        let thBg = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)"
+
         return """
         <!DOCTYPE html>
         <html>
@@ -286,17 +326,17 @@ public final class NoteWindow: NSPanel {
             background: transparent;
             padding: 8px;
             margin: 0;
-            color: #333;
+            color: \(textColor);
         }
         h1 { font-size: \(fontSize + 6)px; font-weight: bold; margin: 0.5em 0; }
         h2 { font-size: \(fontSize + 4)px; font-weight: bold; margin: 0.5em 0; }
         h3 { font-size: \(fontSize + 2)px; font-weight: bold; margin: 0.5em 0; }
         h4 { font-size: \(fontSize)px; font-weight: bold; margin: 0.5em 0; }
         p { margin: 0.3em 0; }
-        hr { border: none; border-top: 1px solid #ccc; margin: 1em 0; }
+        hr { border: none; border-top: 1px solid \(hrColor); margin: 1em 0; }
         code {
             font-family: "SF Mono", Menlo, monospace;
-            background: rgba(0,0,0,0.08);
+            background: \(codeBg);
             padding: 0 4px;
             border-radius: 3px;
         }
@@ -306,11 +346,11 @@ public final class NoteWindow: NSPanel {
             margin: 0.5em 0;
         }
         th, td {
-            border: 1px solid #999;
+            border: 1px solid \(borderColor);
             padding: 4px 8px;
             text-align: left;
         }
-        th { background: rgba(0,0,0,0.05); font-weight: bold; }
+        th { background: \(thBg); font-weight: bold; }
         img { max-width: 100%; height: auto; margin: 4px 0; }
         </style>
         </head>

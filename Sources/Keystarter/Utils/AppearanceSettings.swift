@@ -11,6 +11,11 @@ enum AppearanceSettings {
     static var cornerRadius: CGFloat = 12
     static var opacity: CGFloat = 0.95  // 0.0 - 1.0
 
+    // Dark mode icon adjustment
+    static var darkModeIconEnabled: Bool = false  // Default disabled
+    static var iconBrightness: Float = -0.15  // -0.5 to 0.5, default -0.15 (85% brightness)
+    static var iconSaturation: Float = 0.9    // 0.0 to 2.0, default 0.9 (90%)
+
     /// Visual effect material.
     enum Material: String, CaseIterable {
         case hudWindow = "hudWindow"
@@ -45,6 +50,15 @@ enum AppearanceSettings {
            let mat = Material(rawValue: materialName) {
             material = mat
         }
+
+        // Dark mode icon adjustment
+        darkModeIconEnabled = defaults.bool(forKey: "appearance.darkModeIconEnabled")
+
+        iconBrightness = defaults.float(forKey: "appearance.iconBrightness")
+        if iconBrightness == 0 { iconBrightness = -0.15 }
+
+        iconSaturation = defaults.float(forKey: "appearance.iconSaturation")
+        if iconSaturation == 0 { iconSaturation = 0.9 }
     }
 
     /// Save settings to UserDefaults.
@@ -53,5 +67,8 @@ enum AppearanceSettings {
         defaults.set(Float(cornerRadius), forKey: "appearance.cornerRadius")
         defaults.set(Float(opacity), forKey: "appearance.opacity")
         defaults.set(material.rawValue, forKey: "appearance.material")
+        defaults.set(darkModeIconEnabled, forKey: "appearance.darkModeIconEnabled")
+        defaults.set(iconBrightness, forKey: "appearance.iconBrightness")
+        defaults.set(iconSaturation, forKey: "appearance.iconSaturation")
     }
 }

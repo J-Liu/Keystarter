@@ -40,6 +40,11 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     private var maxDaysField: NSTextField!
     private var opacityValueLabel: NSTextField!
     private var cornerRadiusValueLabel: NSTextField!
+    private var iconBrightnessValueLabel: NSTextField!
+    private var iconSaturationValueLabel: NSTextField!
+    private var darkModeIconCheckbox: NSButton!
+    private var brightnessSlider: NSSlider!
+    private var saturationSlider: NSSlider!
     private var browserGrantButtons: [NSButton: String] = [:]
 
     // Layout constants
@@ -739,6 +744,59 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(systemCheckbox)
 
         // Spacer
+        let spacer1 = NSView()
+        spacer1.heightAnchor.constraint(equalToConstant: 16).isActive = true
+        stack.addArrangedSubview(spacer1)
+
+        // Section: Dark Mode Icon Adjustment
+        let darkModeLabel = NSTextField(labelWithString: L("settings.darkModeIcon.title"))
+        darkModeLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        stack.addArrangedSubview(darkModeLabel)
+
+        // Info label
+        let infoLabel = NSTextField(wrappingLabelWithString: L("settings.darkModeIcon.info"))
+        infoLabel.font = .systemFont(ofSize: 11)
+        infoLabel.textColor = .secondaryLabelColor
+        infoLabel.maximumNumberOfLines = 3
+        stack.addArrangedSubview(infoLabel)
+
+        // Checkbox: Enable dark mode icon adjustment
+        let enabled = UserDefaults.standard.bool(forKey: "appearance.darkModeIconEnabled")
+        darkModeIconCheckbox = NSButton(checkboxWithTitle: L("settings.darkModeIcon.enable"), target: self, action: #selector(darkModeIconEnabledChanged(_:)))
+        darkModeIconCheckbox.state = enabled ? .on : .off
+        stack.addArrangedSubview(darkModeIconCheckbox)
+
+        // Row: Icon Brightness (dark mode)
+        brightnessSlider = NSSlider(value: Double(AppearanceSettings.iconBrightness), minValue: -0.5, maxValue: 0.5, target: self, action: #selector(iconBrightnessChanged(_:)))
+        brightnessSlider.isContinuous = true
+        brightnessSlider.widthAnchor.constraint(equalToConstant: controlWidth).isActive = true
+        brightnessSlider.isEnabled = enabled
+        iconBrightnessValueLabel = NSTextField(labelWithString: "\(Int((1 + AppearanceSettings.iconBrightness) * 100))%")
+        iconBrightnessValueLabel.identifier = NSUserInterfaceItemIdentifier("iconBrightnessValue")
+        iconBrightnessValueLabel.widthAnchor.constraint(equalToConstant: 50).isActive = true
+
+        let brightnessRow = NSStackView(views: [brightnessSlider, iconBrightnessValueLabel])
+        brightnessRow.orientation = .horizontal
+        brightnessRow.spacing = 8
+        brightnessRow.alignment = .centerY
+        stack.addArrangedSubview(makeRow(label: L("settings.darkModeIcon.brightness"), control: brightnessRow))
+
+        // Row: Icon Saturation (dark mode)
+        saturationSlider = NSSlider(value: Double(AppearanceSettings.iconSaturation), minValue: 0.0, maxValue: 2.0, target: self, action: #selector(iconSaturationChanged(_:)))
+        saturationSlider.isContinuous = true
+        saturationSlider.widthAnchor.constraint(equalToConstant: controlWidth).isActive = true
+        saturationSlider.isEnabled = enabled
+        iconSaturationValueLabel = NSTextField(labelWithString: "\(Int(AppearanceSettings.iconSaturation * 100))%")
+        iconSaturationValueLabel.identifier = NSUserInterfaceItemIdentifier("iconSaturationValue")
+        iconSaturationValueLabel.widthAnchor.constraint(equalToConstant: 50).isActive = true
+
+        let saturationRow = NSStackView(views: [saturationSlider, iconSaturationValueLabel])
+        saturationRow.orientation = .horizontal
+        saturationRow.spacing = 8
+        saturationRow.alignment = .centerY
+        stack.addArrangedSubview(makeRow(label: L("settings.darkModeIcon.saturation"), control: saturationRow))
+
+        // Spacer
         let spacer = NSView()
         spacer.heightAnchor.constraint(equalToConstant: 16).isActive = true
         stack.addArrangedSubview(spacer)
@@ -1393,6 +1451,29 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         AppearanceSettings.cornerRadius = CGFloat(sender.doubleValue)
         AppearanceSettings.save()
         cornerRadiusValueLabel?.stringValue = "\(Int(sender.doubleValue))"
+    }
+
+    @objc private func darkModeIconEnabledChanged(_ sender: NSButton) {
+        let enabled = sender.state == .on
+        UserDefaults.standard.set(enabled, forKey: "appearance.darkModeIconEnabled")
+        AppearanceSettings.darkModeIconEnabled = enabled
+        brightnessSlider?.isEnabled = enabled
+        saturationSlider?.isEnabled = enabled
+        LaunchItem.clearIconCache()
+    }
+
+    @objc private func iconBrightnessChanged(_ sender: NSSlider) {
+        AppearanceSettings.iconBrightness = Float(sender.doubleValue)
+        AppearanceSettings.save()
+        LaunchItem.clearIconCache()  // Clear cache to apply new settings
+        iconBrightnessValueLabel?.stringValue = "\(Int((1 + sender.doubleValue) * 100))%"
+    }
+
+    @objc private func iconSaturationChanged(_ sender: NSSlider) {
+        AppearanceSettings.iconSaturation = Float(sender.doubleValue)
+        AppearanceSettings.save()
+        LaunchItem.clearIconCache()  // Clear cache to apply new settings
+        iconSaturationValueLabel?.stringValue = "\(Int(sender.doubleValue * 100))%"
     }
 
     @objc private func themeChanged(_ sender: NSPopUpButton) {
