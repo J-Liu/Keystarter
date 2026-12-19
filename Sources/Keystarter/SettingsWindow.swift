@@ -3,8 +3,8 @@
 
 import AppKit
 import Carbon
-import UniformTypeIdentifiers
 import KeystarterCore
+import UniformTypeIdentifiers
 
 /// A view that clears first responder when clicked.
 private class ClickableView: NSView {
@@ -56,7 +56,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     init() {
         let screenFrame = NSScreen.main?.visibleFrame ?? .zero
         let width: CGFloat = 600
-        let height: CGFloat = 650
+        let height: CGFloat = 700
         let x = screenFrame.midX - width / 2
         let y = screenFrame.midY - height / 2
         let frame = NSRect(x: x, y: y, width: width, height: height)
@@ -136,7 +136,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: container.topAnchor),
             stack.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            stack.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor)
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor),
         ])
         return container
     }
@@ -206,15 +206,22 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let savedKeyCode = UserDefaults.standard.integer(forKey: "hotkey.keyCode")
         let savedModifiers = UserDefaults.standard.integer(forKey: "hotkey.modifiers")
         if savedKeyCode > 0 {
-            hotkeyRecorder.setShortcut(keyCode: UInt16(savedKeyCode), modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
+            hotkeyRecorder.setShortcut(
+                keyCode: UInt16(savedKeyCode),
+                modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
         } else {
             hotkeyRecorder.setShortcut(keyCode: UInt16(49), modifiers: .command)
         }
-        stack.addArrangedSubview(makeRow(label: L("settings.launcherHotkey"), control: hotkeyRecorder))
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.launcherHotkey"), control: hotkeyRecorder))
 
         // Row: Window Switcher
-        windowSwitcherCheckbox = NSButton(checkboxWithTitle: L("settings.windowSwitcher.enable"), target: self, action: #selector(windowSwitcherToggled(_:)))
-        windowSwitcherCheckbox.state = (UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true) ? .on : .off
+        windowSwitcherCheckbox = NSButton(
+            checkboxWithTitle: L("settings.windowSwitcher.enable"), target: self,
+            action: #selector(windowSwitcherToggled(_:)))
+        windowSwitcherCheckbox.state =
+            (UserDefaults.standard.object(forKey: "windowSwitcher.enabled") as? Bool ?? true)
+            ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: windowSwitcherCheckbox))
 
         // Row: Status Bar
@@ -223,17 +230,21 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         statusBarPopup.addItem(withTitle: L("settings.statusbar.light"))
         statusBarPopup.addItem(withTitle: L("settings.statusbar.dark"))
         statusBarPopup.addItem(withTitle: L("settings.statusbar.hidden"))
-        let savedStatusBarTheme = UserDefaults.standard.string(forKey: "statusBar.theme") ?? "system"
+        let savedStatusBarTheme =
+            UserDefaults.standard.string(forKey: "statusBar.theme") ?? "system"
         statusBarPopup.selectItem(withTitle: themeName(for: savedStatusBarTheme))
         statusBarPopup.target = self
         statusBarPopup.action = #selector(statusBarThemeChanged(_:))
         stack.addArrangedSubview(makeRow(label: L("settings.statusbar"), control: statusBarPopup))
 
         // Row: Corner Radius
-        let cornerRadiusSlider = NSSlider(value: Double(AppearanceSettings.cornerRadius), minValue: 0, maxValue: 24, target: self, action: #selector(cornerRadiusChanged(_:)))
+        let cornerRadiusSlider = NSSlider(
+            value: Double(AppearanceSettings.cornerRadius), minValue: 0, maxValue: 24, target: self,
+            action: #selector(cornerRadiusChanged(_:)))
         cornerRadiusSlider.isContinuous = true
         cornerRadiusSlider.widthAnchor.constraint(equalToConstant: controlWidth).isActive = true
-        cornerRadiusValueLabel = NSTextField(labelWithString: "\(Int(AppearanceSettings.cornerRadius))")
+        cornerRadiusValueLabel = NSTextField(
+            labelWithString: "\(Int(AppearanceSettings.cornerRadius))")
         cornerRadiusValueLabel.identifier = NSUserInterfaceItemIdentifier("cornerRadiusValue")
         cornerRadiusValueLabel.widthAnchor.constraint(equalToConstant: 50).isActive = true
 
@@ -241,13 +252,17 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         cornerRadiusRow.orientation = .horizontal
         cornerRadiusRow.spacing = 8
         cornerRadiusRow.alignment = .centerY
-        stack.addArrangedSubview(makeRow(label: L("settings.cornerRadius"), control: cornerRadiusRow))
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.cornerRadius"), control: cornerRadiusRow))
 
         // Row: Opacity
-        let opacitySlider = NSSlider(value: Double(AppearanceSettings.opacity), minValue: 0.5, maxValue: 1.0, target: self, action: #selector(opacityChanged(_:)))
+        let opacitySlider = NSSlider(
+            value: Double(AppearanceSettings.opacity), minValue: 0.5, maxValue: 1.0, target: self,
+            action: #selector(opacityChanged(_:)))
         opacitySlider.isContinuous = true
         opacitySlider.widthAnchor.constraint(equalToConstant: controlWidth).isActive = true
-        opacityValueLabel = NSTextField(labelWithString: "\(Int(AppearanceSettings.opacity * 100))%")
+        opacityValueLabel = NSTextField(
+            labelWithString: "\(Int(AppearanceSettings.opacity * 100))%")
         opacityValueLabel.identifier = NSUserInterfaceItemIdentifier("opacityValue")
         opacityValueLabel.widthAnchor.constraint(equalToConstant: 50).isActive = true
 
@@ -275,12 +290,16 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(makeRow(label: L("settings.groupBy"), control: groupByPopup))
 
         // Row: Start at Login
-        loginCheckbox = NSButton(checkboxWithTitle: L("settings.startAtLogin.checkbox"), target: self, action: #selector(loginItemChanged(_:)))
+        loginCheckbox = NSButton(
+            checkboxWithTitle: L("settings.startAtLogin.checkbox"), target: self,
+            action: #selector(loginItemChanged(_:)))
         loginCheckbox.state = UserDefaults.standard.bool(forKey: "startAtLogin") ? .on : .off
         stack.addArrangedSubview(makeRow(label: L("settings.startAtLogin"), control: loginCheckbox))
 
         // Row: Dock Icon
-        let dockIconCheckbox = NSButton(checkboxWithTitle: L("settings.dockIcon.checkbox"), target: self, action: #selector(dockIconChanged(_:)))
+        let dockIconCheckbox = NSButton(
+            checkboxWithTitle: L("settings.dockIcon.checkbox"), target: self,
+            action: #selector(dockIconChanged(_:)))
         dockIconCheckbox.state = UserDefaults.standard.bool(forKey: "showDockIcon") ? .on : .off
         stack.addArrangedSubview(makeRow(label: L("settings.dockIcon"), control: dockIconCheckbox))
 
@@ -294,7 +313,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         updateFrequencyPopup.action = #selector(updateFrequencyChanged(_:))
         updateFrequencyPopup.widthAnchor.constraint(equalToConstant: 150).isActive = true
 
-        let checkNowButton = NSButton(title: L("settings.update.checkNow"), target: self, action: #selector(checkForUpdatesNow))
+        let checkNowButton = NSButton(
+            title: L("settings.update.checkNow"), target: self,
+            action: #selector(checkForUpdatesNow))
         checkNowButton.bezelStyle = .rounded
 
         let updateRow = NSStackView(views: [updateFrequencyPopup, checkNowButton])
@@ -304,7 +325,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(makeRow(label: L("settings.update.frequency"), control: updateRow))
 
         // Row: Permissions
-        let permissionsButton = NSButton(title: L("settings.permissions"), target: self, action: #selector(checkPermissions))
+        let permissionsButton = NSButton(
+            title: L("settings.permissions"), target: self, action: #selector(checkPermissions))
         permissionsButton.bezelStyle = .rounded
         stack.addArrangedSubview(makeRow(label: "", control: permissionsButton))
 
@@ -314,7 +336,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(logLabel)
 
         // Row: Enable Launcher Log
-        let launcherLogCheckbox = NSButton(checkboxWithTitle: L("settings.launcher.log.enable"), target: self, action: #selector(launcherLogChanged(_:)))
+        let launcherLogCheckbox = NSButton(
+            checkboxWithTitle: L("settings.launcher.log.enable"), target: self,
+            action: #selector(launcherLogChanged(_:)))
         launcherLogCheckbox.state = LogSettings.shared.launcherLogEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: launcherLogCheckbox))
 
@@ -336,8 +360,11 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let stack = makeVerticalStack()
 
         // Row: Enable Monitor
-        monitorEnabledCheckbox = NSButton(checkboxWithTitle: L("settings.monitor.enable"), target: self, action: #selector(monitorEnabledChanged(_:)))
-        let monitorEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
+        monitorEnabledCheckbox = NSButton(
+            checkboxWithTitle: L("settings.monitor.enable"), target: self,
+            action: #selector(monitorEnabledChanged(_:)))
+        let monitorEnabled =
+            UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         monitorEnabledCheckbox.state = monitorEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: monitorEnabledCheckbox))
 
@@ -347,18 +374,27 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(modulesLabel)
 
         // Row: CPU Module
-        let cpuCheckbox = NSButton(checkboxWithTitle: L("status.cpu.displayName"), target: self, action: #selector(cpuModuleChanged(_:)))
+        let cpuCheckbox = NSButton(
+            checkboxWithTitle: L("status.cpu.displayName"), target: self,
+            action: #selector(cpuModuleChanged(_:)))
         cpuCheckbox.state = UserDefaults.standard.bool(forKey: "status.cpu.enabled") ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: cpuCheckbox))
 
         // Row: Memory Module + Bar Color (same row)
-        let memoryCheckbox = NSButton(checkboxWithTitle: L("status.memory.displayName"), target: self, action: #selector(memoryModuleChanged(_:)))
-        memoryCheckbox.state = UserDefaults.standard.bool(forKey: "status.memory.enabled") ? .on : .off
-        
+        let memoryCheckbox = NSButton(
+            checkboxWithTitle: L("status.memory.displayName"), target: self,
+            action: #selector(memoryModuleChanged(_:)))
+        memoryCheckbox.state =
+            UserDefaults.standard.bool(forKey: "status.memory.enabled") ? .on : .off
+
         let memoryColorPopup = NSPopUpButton()
-        let savedMemoryColor = UserDefaults.standard.string(forKey: "status.memory.barColor") ?? "White"
+        let savedMemoryColor =
+            UserDefaults.standard.string(forKey: "status.memory.barColor") ?? "White"
         for (name, color) in MemoryModule.availableColors {
-            let item = memoryColorPopup.menu?.addItem(withTitle: name, action: nil, keyEquivalent: "")
+            // Use translated name for display, but keep original name as key
+            let displayName = L("settings.memory.color.\(name.lowercased())")
+            let item = memoryColorPopup.menu?.addItem(
+                withTitle: displayName, action: nil, keyEquivalent: "")
             // Create a simple colored square image
             let size = NSSize(width: 12, height: 12)
             let image = NSImage(size: size)
@@ -369,12 +405,19 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             path.fill()
             image.unlockFocus()
             item?.image = image
+            item?.representedObject = name  // Store original name for matching
         }
-        memoryColorPopup.selectItem(withTitle: savedMemoryColor)
+        // Select item by representedObject (original name)
+        for item in memoryColorPopup.menu?.items ?? [] {
+            if (item.representedObject as? String) == savedMemoryColor {
+                memoryColorPopup.select(item)
+                break
+            }
+        }
         memoryColorPopup.target = self
         memoryColorPopup.action = #selector(memoryBarColorChanged(_:))
         memoryColorPopup.widthAnchor.constraint(equalToConstant: 80).isActive = true
-        
+
         let memoryRow = NSStackView(views: [memoryCheckbox, memoryColorPopup])
         memoryRow.orientation = .horizontal
         memoryRow.spacing = 12
@@ -382,23 +425,33 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(makeRow(label: "", control: memoryRow))
 
         // Row: Network Module
-        let networkCheckbox = NSButton(checkboxWithTitle: L("status.network.displayName"), target: self, action: #selector(networkModuleChanged(_:)))
-        networkCheckbox.state = UserDefaults.standard.bool(forKey: "status.network.enabled") ? .on : .off
+        let networkCheckbox = NSButton(
+            checkboxWithTitle: L("status.network.displayName"), target: self,
+            action: #selector(networkModuleChanged(_:)))
+        networkCheckbox.state =
+            UserDefaults.standard.bool(forKey: "status.network.enabled") ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: networkCheckbox))
 
         // Row: Disk Module
-        let diskCheckbox = NSButton(checkboxWithTitle: L("status.disk.displayName"), target: self, action: #selector(diskModuleChanged(_:)))
+        let diskCheckbox = NSButton(
+            checkboxWithTitle: L("status.disk.displayName"), target: self,
+            action: #selector(diskModuleChanged(_:)))
         diskCheckbox.state = UserDefaults.standard.bool(forKey: "status.disk.enabled") ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: diskCheckbox))
 
         // Row: GPU Module
-        let gpuCheckbox = NSButton(checkboxWithTitle: L("status.gpu.displayName"), target: self, action: #selector(gpuModuleChanged(_:)))
+        let gpuCheckbox = NSButton(
+            checkboxWithTitle: L("status.gpu.displayName"), target: self,
+            action: #selector(gpuModuleChanged(_:)))
         gpuCheckbox.state = UserDefaults.standard.bool(forKey: "status.gpu.enabled") ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: gpuCheckbox))
 
         // Row: Sensor Module
-        let sensorCheckbox = NSButton(checkboxWithTitle: L("status.sensor.displayName"), target: self, action: #selector(sensorModuleChanged(_:)))
-        sensorCheckbox.state = UserDefaults.standard.bool(forKey: "status.sensor.enabled") ? .on : .off
+        let sensorCheckbox = NSButton(
+            checkboxWithTitle: L("status.sensor.displayName"), target: self,
+            action: #selector(sensorModuleChanged(_:)))
+        sensorCheckbox.state =
+            UserDefaults.standard.bool(forKey: "status.sensor.enabled") ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: sensorCheckbox))
 
         // Section: Log
@@ -407,7 +460,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(logLabel)
 
         // Row: Enable Monitor Log
-        let monitorLogCheckbox = NSButton(checkboxWithTitle: L("settings.monitor.log.enable"), target: self, action: #selector(monitorLogChanged(_:)))
+        let monitorLogCheckbox = NSButton(
+            checkboxWithTitle: L("settings.monitor.log.enable"), target: self,
+            action: #selector(monitorLogChanged(_:)))
         monitorLogCheckbox.state = LogSettings.shared.monitorLogEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: monitorLogCheckbox))
 
@@ -429,8 +484,11 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let stack = makeVerticalStack()
 
         // Row: Enable Clipboard
-        clipboardEnabledCheckbox = NSButton(checkboxWithTitle: L("settings.clipboard.enable"), target: self, action: #selector(clipboardEnabledChanged(_:)))
-        let clipboardEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
+        clipboardEnabledCheckbox = NSButton(
+            checkboxWithTitle: L("settings.clipboard.enable"), target: self,
+            action: #selector(clipboardEnabledChanged(_:)))
+        let clipboardEnabled =
+            UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
         clipboardEnabledCheckbox.state = clipboardEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: clipboardEnabledCheckbox))
 
@@ -443,29 +501,40 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let savedKeyCode = UserDefaults.standard.integer(forKey: "clipboard.hotkey.keyCode")
         let savedModifiers = UserDefaults.standard.integer(forKey: "clipboard.hotkey.modifiers")
         if savedKeyCode > 0 {
-            clipboardHotkeyRecorder.setShortcut(keyCode: UInt16(savedKeyCode), modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
+            clipboardHotkeyRecorder.setShortcut(
+                keyCode: UInt16(savedKeyCode),
+                modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
         } else {
             clipboardHotkeyRecorder.setShortcut(keyCode: UInt16(9), modifiers: [.command, .shift])
         }
-        stack.addArrangedSubview(makeRow(label: L("settings.clipboard.hotkey"), control: clipboardHotkeyRecorder))
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.clipboard.hotkey"), control: clipboardHotkeyRecorder))
 
         // Row: Max Count
         maxCountField = NSTextField()
-        let currentMaxCount = UserDefaults.standard.integer(forKey: "clipboard.maxCount") > 0 ? UserDefaults.standard.integer(forKey: "clipboard.maxCount") : 500
+        let currentMaxCount =
+            UserDefaults.standard.integer(forKey: "clipboard.maxCount") > 0
+            ? UserDefaults.standard.integer(forKey: "clipboard.maxCount") : 500
         maxCountField.stringValue = String(currentMaxCount)
         maxCountField.delegate = self
         maxCountField.widthAnchor.constraint(equalToConstant: 80).isActive = true
-        stack.addArrangedSubview(makeRow(label: L("settings.clipboard.maxCount"), control: maxCountField))
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.clipboard.maxCount"), control: maxCountField))
 
         // Row: Max Days
         maxDaysField = NSTextField()
-        maxDaysField.stringValue = String(UserDefaults.standard.integer(forKey: "clipboard.maxDays") > 0 ? UserDefaults.standard.integer(forKey: "clipboard.maxDays") : 30)
+        maxDaysField.stringValue = String(
+            UserDefaults.standard.integer(forKey: "clipboard.maxDays") > 0
+                ? UserDefaults.standard.integer(forKey: "clipboard.maxDays") : 30)
         maxDaysField.delegate = self
         maxDaysField.widthAnchor.constraint(equalToConstant: 80).isActive = true
-        stack.addArrangedSubview(makeRow(label: L("settings.clipboard.maxDays"), control: maxDaysField))
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.clipboard.maxDays"), control: maxDaysField))
 
         // Row: Clear
-        let clearButton = NSButton(title: L("settings.clipboard.clear"), target: self, action: #selector(clearClipboardHistory))
+        let clearButton = NSButton(
+            title: L("settings.clipboard.clear"), target: self,
+            action: #selector(clearClipboardHistory))
         clearButton.bezelStyle = .rounded
         stack.addArrangedSubview(makeRow(label: "", control: clearButton))
 
@@ -475,7 +544,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(logLabel)
 
         // Row: Enable Clipboard Log
-        let clipboardLogCheckbox = NSButton(checkboxWithTitle: L("settings.clipboard.log.enable"), target: self, action: #selector(clipboardLogChanged(_:)))
+        let clipboardLogCheckbox = NSButton(
+            checkboxWithTitle: L("settings.clipboard.log.enable"), target: self,
+            action: #selector(clipboardLogChanged(_:)))
         clipboardLogCheckbox.state = LogSettings.shared.clipboardLogEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: clipboardLogCheckbox))
 
@@ -505,16 +576,22 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let savedKeyCode = UserDefaults.standard.integer(forKey: "readlater.hotkey.keyCode")
         let savedModifiers = UserDefaults.standard.integer(forKey: "readlater.hotkey.modifiers")
         if savedKeyCode > 0 {
-            readlaterHotkeyRecorder.setShortcut(keyCode: UInt16(savedKeyCode), modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
+            readlaterHotkeyRecorder.setShortcut(
+                keyCode: UInt16(savedKeyCode),
+                modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
         } else {
             // Default: Cmd+Option+S (keyCode 1)
             readlaterHotkeyRecorder.setShortcut(keyCode: UInt16(1), modifiers: [.command, .option])
         }
-        stack.addArrangedSubview(makeRow(label: L("readlater.hotkey"), control: readlaterHotkeyRecorder))
+        stack.addArrangedSubview(
+            makeRow(label: L("readlater.hotkey"), control: readlaterHotkeyRecorder))
 
         // Row: Auto delete after opening
-        let autoDelete = UserDefaults.standard.object(forKey: "readlater.autoDelete") as? Bool ?? true
-        let autoDeleteCheckbox = NSButton(checkboxWithTitle: L("readlater.autoDelete"), target: self, action: #selector(readlaterAutoDeleteChanged(_:)))
+        let autoDelete =
+            UserDefaults.standard.object(forKey: "readlater.autoDelete") as? Bool ?? true
+        let autoDeleteCheckbox = NSButton(
+            checkboxWithTitle: L("readlater.autoDelete"), target: self,
+            action: #selector(readlaterAutoDeleteChanged(_:)))
         autoDeleteCheckbox.state = autoDelete ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: autoDeleteCheckbox))
 
@@ -524,7 +601,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(logLabel)
 
         // Row: Enable Read Later Log
-        let logCheckbox = NSButton(checkboxWithTitle: L("readlater.log.enable"), target: self, action: #selector(readlaterLogChanged(_:)))
+        let logCheckbox = NSButton(
+            checkboxWithTitle: L("readlater.log.enable"), target: self,
+            action: #selector(readlaterLogChanged(_:)))
         logCheckbox.state = LogSettings.shared.readlaterLogEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: logCheckbox))
 
@@ -549,7 +628,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let modifiers = recorder.modifiers
 
         // Update hotkey
-        (NSApp.delegate as? AppDelegate)?.updateReadLaterHotkey(keyCode: keyCode, modifiers: modifiers)
+        (NSApp.delegate as? AppDelegate)?.updateReadLaterHotkey(
+            keyCode: keyCode, modifiers: modifiers)
 
         // Save to UserDefaults
         UserDefaults.standard.set(Int(keyCode), forKey: "readlater.hotkey.keyCode")
@@ -568,7 +648,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
         // Row: Enable Notes
         let notesEnabled = UserDefaults.standard.object(forKey: "notes.enabled") as? Bool ?? true
-        notesEnabledCheckbox = NSButton(checkboxWithTitle: L("notes.enabled"), target: self, action: #selector(notesEnabledChanged(_:)))
+        notesEnabledCheckbox = NSButton(
+            checkboxWithTitle: L("notes.enabled"), target: self,
+            action: #selector(notesEnabledChanged(_:)))
         notesEnabledCheckbox.state = notesEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: notesEnabledCheckbox))
 
@@ -581,7 +663,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let savedKeyCode = UserDefaults.standard.integer(forKey: "notes.hotkey.keyCode")
         let savedModifiers = UserDefaults.standard.integer(forKey: "notes.hotkey.modifiers")
         if savedKeyCode > 0 {
-            notesHotkeyRecorder.setShortcut(keyCode: UInt16(savedKeyCode), modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
+            notesHotkeyRecorder.setShortcut(
+                keyCode: UInt16(savedKeyCode),
+                modifiers: NSEvent.ModifierFlags(rawValue: UInt(savedModifiers)))
         } else {
             // Default: Cmd+Option+N (keyCode 45)
             notesHotkeyRecorder.setShortcut(keyCode: UInt16(45), modifiers: [.command, .option])
@@ -594,7 +678,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         fontRow.spacing = 8
 
         let font = NoteWindow.getNoteFont()
-        notesFontButton = NSButton(title: "\(font.fontName) - \(Int(font.pointSize))pt", target: self, action: #selector(selectNotesFont(_:)))
+        notesFontButton = NSButton(
+            title: "\(font.fontName) - \(Int(font.pointSize))pt", target: self,
+            action: #selector(selectNotesFont(_:)))
         notesFontButton.bezelStyle = .rounded
         fontRow.addArrangedSubview(notesFontButton)
 
@@ -621,7 +707,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         colorRow.addArrangedSubview(colorLabel)
 
         // Add Reset button to color panel
-        let colorResetButton = NSButton(title: L("notes.reset"), target: self, action: #selector(resetNotesColor(_:)))
+        let colorResetButton = NSButton(
+            title: L("notes.reset"), target: self, action: #selector(resetNotesColor(_:)))
         colorResetButton.bezelStyle = .rounded
         let colorAccessoryView = NSView(frame: NSRect(x: 0, y: 0, width: 80, height: 30))
         colorResetButton.frame = NSRect(x: 0, y: 0, width: 70, height: 24)
@@ -636,7 +723,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(logLabel)
 
         // Row: Enable Notes Log
-        let notesLogCheckbox = NSButton(checkboxWithTitle: L("settings.notes.log.enable"), target: self, action: #selector(notesLogChanged(_:)))
+        let notesLogCheckbox = NSButton(
+            checkboxWithTitle: L("settings.notes.log.enable"), target: self,
+            action: #selector(notesLogChanged(_:)))
         notesLogCheckbox.state = LogSettings.shared.notesLogEnabled ? .on : .off
         stack.addArrangedSubview(makeRow(label: "", control: notesLogCheckbox))
 
@@ -675,7 +764,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         fontManager.setSelectedFont(NoteWindow.getNoteFont(), isMultiple: false)
 
         // Add Reset button to font panel
-        let resetButton = NSButton(title: L("notes.reset"), target: self, action: #selector(resetNotesFont(_:)))
+        let resetButton = NSButton(
+            title: L("notes.reset"), target: self, action: #selector(resetNotesFont(_:)))
         resetButton.bezelStyle = .rounded
         let accessoryView = NSView(frame: NSRect(x: 0, y: 0, width: 80, height: 30))
         resetButton.frame = NSRect(x: 0, y: 0, width: 70, height: 24)
@@ -695,7 +785,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     @objc private func notesColorChanged(_ sender: NSColorWell) {
         let color = sender.color
-        if let colorData = try? NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: false) {
+        if let colorData = try? NSKeyedArchiver.archivedData(
+            withRootObject: color, requiringSecureCoding: false)
+        {
             UserDefaults.standard.set(colorData, forKey: "note.color")
         }
         NoteClient.shared.updateAppearance()
@@ -726,6 +818,16 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     private func createAdvancedTab() -> NSView {
         let stack = makeVerticalStack()
 
+        // File content search - put at top to save space
+        let contentEnabled =
+            UserDefaults.standard.object(forKey: "index.fileContent") as? Bool ?? true
+        let contentCheckbox = NSButton(
+            checkboxWithTitle: L("settings.index.content.enable"), target: self,
+            action: #selector(contentIndexChanged(_:)))
+        contentCheckbox.state = contentEnabled ? .on : .off
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.index.content"), control: contentCheckbox))
+
         // Power management section
         let powerHeader = NSTextField(labelWithString: L("settings.power.title"))
         powerHeader.font = NSFont.boldSystemFont(ofSize: NSFont.systemFontSize)
@@ -733,20 +835,19 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
         // Prevent display sleep
         let preventDisplay = UserDefaults.standard.bool(forKey: "power.preventDisplaySleep")
-        let displayCheckbox = NSButton(checkboxWithTitle: L("settings.power.preventDisplaySleep"), target: self, action: #selector(preventDisplaySleepChanged(_:)))
+        let displayCheckbox = NSButton(
+            checkboxWithTitle: L("settings.power.preventDisplaySleep"), target: self,
+            action: #selector(preventDisplaySleepChanged(_:)))
         displayCheckbox.state = preventDisplay ? .on : .off
         stack.addArrangedSubview(displayCheckbox)
 
         // Prevent system sleep
         let preventSystem = UserDefaults.standard.bool(forKey: "power.preventSystemSleep")
-        let systemCheckbox = NSButton(checkboxWithTitle: L("settings.power.preventSystemSleep"), target: self, action: #selector(preventSystemSleepChanged(_:)))
+        let systemCheckbox = NSButton(
+            checkboxWithTitle: L("settings.power.preventSystemSleep"), target: self,
+            action: #selector(preventSystemSleepChanged(_:)))
         systemCheckbox.state = preventSystem ? .on : .off
         stack.addArrangedSubview(systemCheckbox)
-
-        // Spacer
-        let spacer1 = NSView()
-        spacer1.heightAnchor.constraint(equalToConstant: 16).isActive = true
-        stack.addArrangedSubview(spacer1)
 
         // Section: Dark Mode Icon Adjustment
         let darkModeLabel = NSTextField(labelWithString: L("settings.darkModeIcon.title"))
@@ -757,21 +858,26 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let infoLabel = NSTextField(wrappingLabelWithString: L("settings.darkModeIcon.info"))
         infoLabel.font = .systemFont(ofSize: 11)
         infoLabel.textColor = .secondaryLabelColor
-        infoLabel.maximumNumberOfLines = 3
+        infoLabel.maximumNumberOfLines = 2
         stack.addArrangedSubview(infoLabel)
 
         // Checkbox: Enable dark mode icon adjustment
         let enabled = UserDefaults.standard.bool(forKey: "appearance.darkModeIconEnabled")
-        darkModeIconCheckbox = NSButton(checkboxWithTitle: L("settings.darkModeIcon.enable"), target: self, action: #selector(darkModeIconEnabledChanged(_:)))
+        darkModeIconCheckbox = NSButton(
+            checkboxWithTitle: L("settings.darkModeIcon.enable"), target: self,
+            action: #selector(darkModeIconEnabledChanged(_:)))
         darkModeIconCheckbox.state = enabled ? .on : .off
         stack.addArrangedSubview(darkModeIconCheckbox)
 
         // Row: Icon Brightness (dark mode)
-        brightnessSlider = NSSlider(value: Double(AppearanceSettings.iconBrightness), minValue: -0.5, maxValue: 0.5, target: self, action: #selector(iconBrightnessChanged(_:)))
+        brightnessSlider = NSSlider(
+            value: Double(AppearanceSettings.iconBrightness), minValue: -0.5, maxValue: 0.5,
+            target: self, action: #selector(iconBrightnessChanged(_:)))
         brightnessSlider.isContinuous = true
         brightnessSlider.widthAnchor.constraint(equalToConstant: controlWidth).isActive = true
         brightnessSlider.isEnabled = enabled
-        iconBrightnessValueLabel = NSTextField(labelWithString: "\(Int((1 + AppearanceSettings.iconBrightness) * 100))%")
+        iconBrightnessValueLabel = NSTextField(
+            labelWithString: "\(Int((1 + AppearanceSettings.iconBrightness) * 100))%")
         iconBrightnessValueLabel.identifier = NSUserInterfaceItemIdentifier("iconBrightnessValue")
         iconBrightnessValueLabel.widthAnchor.constraint(equalToConstant: 50).isActive = true
 
@@ -779,14 +885,18 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         brightnessRow.orientation = .horizontal
         brightnessRow.spacing = 8
         brightnessRow.alignment = .centerY
-        stack.addArrangedSubview(makeRow(label: L("settings.darkModeIcon.brightness"), control: brightnessRow))
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.darkModeIcon.brightness"), control: brightnessRow))
 
         // Row: Icon Saturation (dark mode)
-        saturationSlider = NSSlider(value: Double(AppearanceSettings.iconSaturation), minValue: 0.0, maxValue: 2.0, target: self, action: #selector(iconSaturationChanged(_:)))
+        saturationSlider = NSSlider(
+            value: Double(AppearanceSettings.iconSaturation), minValue: 0.0, maxValue: 2.0,
+            target: self, action: #selector(iconSaturationChanged(_:)))
         saturationSlider.isContinuous = true
         saturationSlider.widthAnchor.constraint(equalToConstant: controlWidth).isActive = true
         saturationSlider.isEnabled = enabled
-        iconSaturationValueLabel = NSTextField(labelWithString: "\(Int(AppearanceSettings.iconSaturation * 100))%")
+        iconSaturationValueLabel = NSTextField(
+            labelWithString: "\(Int(AppearanceSettings.iconSaturation * 100))%")
         iconSaturationValueLabel.identifier = NSUserInterfaceItemIdentifier("iconSaturationValue")
         iconSaturationValueLabel.widthAnchor.constraint(equalToConstant: 50).isActive = true
 
@@ -794,18 +904,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         saturationRow.orientation = .horizontal
         saturationRow.spacing = 8
         saturationRow.alignment = .centerY
-        stack.addArrangedSubview(makeRow(label: L("settings.darkModeIcon.saturation"), control: saturationRow))
-
-        // Spacer
-        let spacer = NSView()
-        spacer.heightAnchor.constraint(equalToConstant: 16).isActive = true
-        stack.addArrangedSubview(spacer)
-
-        // File content search - enabled by default
-        let contentEnabled = UserDefaults.standard.object(forKey: "index.fileContent") as? Bool ?? true
-        let contentCheckbox = NSButton(checkboxWithTitle: L("settings.index.content.enable"), target: self, action: #selector(contentIndexChanged(_:)))
-        contentCheckbox.state = contentEnabled ? .on : .off
-        stack.addArrangedSubview(makeRow(label: L("settings.index.content"), control: contentCheckbox))
+        stack.addArrangedSubview(
+            makeRow(label: L("settings.darkModeIcon.saturation"), control: saturationRow))
 
         // Row: Ignored Apps label
         let ignoredLabel = NSTextField(labelWithString: L("settings.advanced.hiddenApps"))
@@ -844,9 +944,13 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         stack.addArrangedSubview(emptyLabel)
 
         // Buttons row
-        let addButton = NSButton(title: L("settings.advanced.hiddenApps.add"), target: self, action: #selector(addIgnoredApp))
+        let addButton = NSButton(
+            title: L("settings.advanced.hiddenApps.add"), target: self,
+            action: #selector(addIgnoredApp))
         addButton.bezelStyle = .rounded
-        let removeButton = NSButton(title: L("settings.advanced.hiddenApps.remove"), target: self, action: #selector(removeIgnoredApp))
+        let removeButton = NSButton(
+            title: L("settings.advanced.hiddenApps.remove"), target: self,
+            action: #selector(removeIgnoredApp))
         removeButton.bezelStyle = .rounded
 
         let buttonRow = NSStackView(views: [addButton, removeButton])
@@ -905,8 +1009,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         // Find table view by recursive search
         func findTableView(in view: NSView) -> NSTableView? {
             if let scrollView = view as? NSScrollView,
-               let tableView = scrollView.documentView as? NSTableView,
-               tableView.identifier?.rawValue == "ignoredAppsTable" {
+                let tableView = scrollView.documentView as? NSTableView,
+                tableView.identifier?.rawValue == "ignoredAppsTable"
+            {
                 return tableView
             }
             for subview in view.subviews {
@@ -916,7 +1021,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             }
             return nil
         }
-        
+
         guard let tableView = advancedTab.flatMap({ findTableView(in: $0) }) else { return }
         let selectedRow = tableView.selectedRow
         guard selectedRow >= 0 else { return }
@@ -933,8 +1038,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         // Find table view by recursive search
         func findTableView(in view: NSView) -> NSTableView? {
             if let scrollView = view as? NSScrollView,
-               let tableView = scrollView.documentView as? NSTableView,
-               tableView.identifier?.rawValue == "ignoredAppsTable" {
+                let tableView = scrollView.documentView as? NSTableView,
+                tableView.identifier?.rawValue == "ignoredAppsTable"
+            {
                 return tableView
             }
             for subview in view.subviews {
@@ -944,7 +1050,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             }
             return nil
         }
-        
+
         guard let tableView = advancedTab.flatMap({ findTableView(in: $0) }) else { return }
         tableView.reloadData()
 
@@ -960,7 +1066,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             }
             return nil
         }
-        
+
         if let emptyLabel = advancedTab.flatMap({ findEmptyLabel(in: $0) }) {
             emptyLabel.isHidden = !HiddenAppsManager.shared.getAllHidden().isEmpty
         }
@@ -974,7 +1080,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         // App Icon
         let appIcon = NSImageView()
         if let icnsPath = Bundle.main.path(forResource: "Keystarter", ofType: "icns"),
-           let image = NSImage(contentsOfFile: icnsPath) {
+            let image = NSImage(contentsOfFile: icnsPath)
+        {
             appIcon.image = image
         } else {
             appIcon.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
@@ -993,8 +1100,10 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         container.addSubview(nameLabel)
 
         // Version
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
-        let versionLabel = NSTextField(labelWithString: String(format: L("settings.about.version"), version))
+        let version =
+            Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
+        let versionLabel = NSTextField(
+            labelWithString: String(format: L("settings.about.version"), version))
         versionLabel.alignment = .center
         versionLabel.textColor = .secondaryLabelColor
         versionLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -1008,21 +1117,25 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         container.addSubview(copyrightLabel)
 
         // GitHub link
-        let githubButton = NSButton(title: "github.com/J-Liu/Keystarter", target: self, action: #selector(openGitHub))
+        let githubButton = NSButton(
+            title: "github.com/J-Liu/Keystarter", target: self, action: #selector(openGitHub))
         githubButton.bezelStyle = .rounded
         githubButton.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(githubButton)
 
         // Check for Updates button
-        let checkUpdatesButton = NSButton(title: L("menu.checkUpdates"), target: self, action: #selector(checkForUpdatesNow))
+        let checkUpdatesButton = NSButton(
+            title: L("menu.checkUpdates"), target: self, action: #selector(checkForUpdatesNow))
         checkUpdatesButton.bezelStyle = .rounded
         checkUpdatesButton.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(checkUpdatesButton)
 
         // License and Notice buttons in a row
-        let licenseButton = NSButton(title: L("settings.about.license"), target: self, action: #selector(showLicense))
+        let licenseButton = NSButton(
+            title: L("settings.about.license"), target: self, action: #selector(showLicense))
         licenseButton.bezelStyle = .rounded
-        let noticeButton = NSButton(title: L("settings.about.notice"), target: self, action: #selector(showNotice))
+        let noticeButton = NSButton(
+            title: L("settings.about.notice"), target: self, action: #selector(showNotice))
         noticeButton.bezelStyle = .rounded
 
         let buttonRow = NSStackView(views: [licenseButton, noticeButton])
@@ -1047,12 +1160,14 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             githubButton.topAnchor.constraint(equalTo: copyrightLabel.bottomAnchor, constant: 24),
             githubButton.centerXAnchor.constraint(equalTo: container.centerXAnchor),
 
-            checkUpdatesButton.topAnchor.constraint(equalTo: githubButton.bottomAnchor, constant: 12),
+            checkUpdatesButton.topAnchor.constraint(
+                equalTo: githubButton.bottomAnchor, constant: 12),
             checkUpdatesButton.centerXAnchor.constraint(equalTo: container.centerXAnchor),
 
             buttonRow.topAnchor.constraint(equalTo: checkUpdatesButton.bottomAnchor, constant: 12),
             buttonRow.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            buttonRow.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -20)
+            buttonRow.bottomAnchor.constraint(
+                lessThanOrEqualTo: container.bottomAnchor, constant: -20),
         ])
 
         return container
@@ -1065,7 +1180,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             guard let self = self, self.isVisible else { return event }
             // When recording hotkey, let the recorder handle it (don't intercept)
             if HotkeyRecorderButton.isAnyRecording { return event }
-            if event.keyCode == 53 { // Esc
+            if event.keyCode == 53 {  // Esc
                 // If there's a focused control, clear focus first
                 if firstResponder != nil && firstResponder != self {
                     makeFirstResponder(nil)
@@ -1075,7 +1190,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
                 self.close()
                 return nil
             }
-            if event.modifierFlags.contains(.command) && event.keyCode == 13 { // Cmd+W
+            if event.modifierFlags.contains(.command) && event.keyCode == 13 {  // Cmd+W
                 self.close()
                 return nil
             }
@@ -1095,7 +1210,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     }
 
     private func hotkeyChanged(recorder: HotkeyRecorderButton) {
-        (NSApp.delegate as? AppDelegate)?.updateHotkey(keyCode: recorder.keyCode, modifiers: recorder.modifiers)
+        (NSApp.delegate as? AppDelegate)?.updateHotkey(
+            keyCode: recorder.keyCode, modifiers: recorder.modifiers)
     }
 
     @objc private func windowSwitcherToggled(_ sender: NSButton) {
@@ -1109,7 +1225,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     }
 
     @objc private func languageChanged(_ sender: NSPopUpButton) {
-        let language = LocalizationManager.Language.allCases.first { $0.displayName == sender.title } ?? .english
+        let language =
+            LocalizationManager.Language.allCases.first { $0.displayName == sender.title }
+            ?? .english
         LocalizationManager.shared.currentLanguage = language
         recreateUI()
     }
@@ -1165,10 +1283,15 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     @objc private func statusBarThemeChanged(_ sender: NSPopUpButton) {
         let theme: String
         let title = sender.selectedItem?.title ?? ""
-        if title == L("settings.statusbar.light") { theme = "light" }
-        else if title == L("settings.statusbar.dark") { theme = "dark" }
-        else if title == L("settings.statusbar.hidden") { theme = "hidden" }
-        else { theme = "system" }
+        if title == L("settings.statusbar.light") {
+            theme = "light"
+        } else if title == L("settings.statusbar.dark") {
+            theme = "dark"
+        } else if title == L("settings.statusbar.hidden") {
+            theme = "hidden"
+        } else {
+            theme = "system"
+        }
         UserDefaults.standard.set(theme, forKey: "statusBar.theme")
         (NSApp.delegate as? AppDelegate)?.updateStatusBarTheme(theme)
     }
@@ -1231,11 +1354,14 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             StatusItemController.shared.disableModule("memory")
         }
     }
-    
+
     @objc private func memoryBarColorChanged(_ sender: NSPopUpButton) {
-        guard let colorName = sender.selectedItem?.title else { return }
+        // Use representedObject (original English name) for storage
+        guard let colorName = sender.selectedItem?.representedObject as? String ?? sender.selectedItem?.title else { return }
         // Find memory module and update its color
-        if let memoryModule = StatusItemController.shared.modules.first(where: { $0.identifier == "memory" }) as? MemoryModule {
+        if let memoryModule = StatusItemController.shared.modules.first(where: {
+            $0.identifier == "memory"
+        }) as? MemoryModule {
             memoryModule.setBarColor(colorName)
         }
     }
@@ -1286,7 +1412,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     }
 
     @objc private func updateFrequencyChanged(_ sender: NSPopUpButton) {
-        let frequency = UpdateManager.CheckFrequency.allCases.first { $0.displayName == sender.title } ?? .weekly
+        let frequency =
+            UpdateManager.CheckFrequency.allCases.first { $0.displayName == sender.title }
+            ?? .weekly
         UpdateManager.shared.checkFrequency = frequency
     }
 
@@ -1328,8 +1456,10 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         let containerView = NSView(frame: NSRect(x: 0, y: 0, width: 380, height: containerHeight))
 
         // Accessibility permission
-        let accessibilityIcon = NSImageView(frame: NSRect(x: 10, y: containerHeight - 30, width: 20, height: 20))
-        accessibilityIcon.image = NSImage(named: hasAccessibility ? NSImage.statusAvailableName : NSImage.statusUnavailableName)
+        let accessibilityIcon = NSImageView(
+            frame: NSRect(x: 10, y: containerHeight - 30, width: 20, height: 20))
+        accessibilityIcon.image = NSImage(
+            named: hasAccessibility ? NSImage.statusAvailableName : NSImage.statusUnavailableName)
         containerView.addSubview(accessibilityIcon)
 
         let accessibilityLabel = NSTextField(labelWithString: L("permissions.status.accessibility"))
@@ -1337,7 +1467,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         containerView.addSubview(accessibilityLabel)
 
         if !hasAccessibility {
-            let accessibilityButton = NSButton(frame: NSRect(x: 270, y: containerHeight - 32, width: 100, height: 24))
+            let accessibilityButton = NSButton(
+                frame: NSRect(x: 270, y: containerHeight - 32, width: 100, height: 24))
             accessibilityButton.title = L("permissions.status.grant")
             accessibilityButton.bezelStyle = .rounded
             accessibilityButton.target = self
@@ -1355,7 +1486,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         var yOffset = containerHeight - 80
         for (name, hasPermission) in browserPermissions {
             let browserIcon = NSImageView(frame: NSRect(x: 25, y: yOffset, width: 16, height: 16))
-            browserIcon.image = NSImage(named: hasPermission ? NSImage.statusAvailableName : NSImage.statusUnavailableName)
+            browserIcon.image = NSImage(
+                named: hasPermission ? NSImage.statusAvailableName : NSImage.statusUnavailableName)
             containerView.addSubview(browserIcon)
 
             let browserLabel = NSTextField(labelWithString: name)
@@ -1363,7 +1495,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             containerView.addSubview(browserLabel)
 
             if !hasPermission {
-                let grantButton = NSButton(frame: NSRect(x: 270, y: yOffset - 2, width: 100, height: 24))
+                let grantButton = NSButton(
+                    frame: NSRect(x: 270, y: yOffset - 2, width: 100, height: 24))
                 grantButton.title = L("permissions.status.grant")
                 grantButton.bezelStyle = .rounded
                 grantButton.target = self
@@ -1436,9 +1569,10 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     }
 
     @objc private func grantAccessibilityPermission() {
-        _ = AXIsProcessTrustedWithOptions([
-            kAXTrustedCheckOptionPrompt.takeRetainedValue(): true
-        ] as CFDictionary)
+        _ = AXIsProcessTrustedWithOptions(
+            [
+                kAXTrustedCheckOptionPrompt.takeRetainedValue(): true
+            ] as CFDictionary)
     }
 
     @objc private func opacityChanged(_ sender: NSSlider) {
@@ -1486,7 +1620,7 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         UserDefaults.standard.set(theme, forKey: "app.theme")
         applyTheme(theme)
     }
-    
+
     private func applyTheme(_ theme: String) {
         let appearance: NSAppearance?
         switch theme {
@@ -1506,8 +1640,10 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     private func clipboardHotkeyChanged(recorder: HotkeyRecorderButton) {
         UserDefaults.standard.set(Int(recorder.keyCode), forKey: "clipboard.hotkey.keyCode")
-        UserDefaults.standard.set(Int(recorder.modifiers.rawValue), forKey: "clipboard.hotkey.modifiers")
-        (NSApp.delegate as? AppDelegate)?.updateClipboardHotkey(keyCode: recorder.keyCode, modifiers: recorder.modifiers)
+        UserDefaults.standard.set(
+            Int(recorder.modifiers.rawValue), forKey: "clipboard.hotkey.modifiers")
+        (NSApp.delegate as? AppDelegate)?.updateClipboardHotkey(
+            keyCode: recorder.keyCode, modifiers: recorder.modifiers)
     }
 
     @objc private func clipboardEnabledChanged(_ sender: NSButton) {
@@ -1547,32 +1683,37 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         textView.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
 
         let licenseText = """
-        GNU AFFERO GENERAL PUBLIC LICENSE
-        Version 3, 19 November 2007
+            GNU AFFERO GENERAL PUBLIC LICENSE
+            Version 3, 19 November 2007
 
-        Copyright (C) 2007 Free Software Foundation, Inc.
-        Copyright (C) 2026 Jia Liu
+            Copyright (C) 2007 Free Software Foundation, Inc.
+            Copyright (C) 2026 Jia Liu
 
-        This program is free software: you can redistribute it and/or modify
-        it under the terms of the GNU Affero General Public License as published
-        by the Free Software Foundation, either version 3 of the License, or
-        (at your option) any later version.
+            This program is free software: you can redistribute it and/or modify
+            it under the terms of the GNU Affero General Public License as published
+            by the Free Software Foundation, either version 3 of the License, or
+            (at your option) any later version.
 
-        This program is distributed in the hope that it will be useful,
-        but WITHOUT ANY WARRANTY; without even the implied warranty of
-        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-        GNU Affero General Public License for more details.
+            This program is distributed in the hope that it will be useful,
+            but WITHOUT ANY WARRANTY; without even the implied warranty of
+            MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+            GNU Affero General Public License for more details.
 
-        Full license text:
-        https://github.com/J-Liu/Keystarter/blob/main/LICENSE
-        """
+            Full license text:
+            https://github.com/J-Liu/Keystarter/blob/main/LICENSE
+            """
 
-        let attributedString = NSMutableAttributedString(string: licenseText, attributes: [
-            .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
-        ])
+        let attributedString = NSMutableAttributedString(
+            string: licenseText,
+            attributes: [
+                .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular),
+                .foregroundColor: NSColor.textColor
+            ])
 
-        let urlRange = (licenseText as NSString).range(of: "https://github.com/J-Liu/Keystarter/blob/main/LICENSE")
-        attributedString.addAttribute(.link, value: "https://github.com/J-Liu/Keystarter/blob/main/LICENSE", range: urlRange)
+        let urlRange = (licenseText as NSString).range(
+            of: "https://github.com/J-Liu/Keystarter/blob/main/LICENSE")
+        attributedString.addAttribute(
+            .link, value: "https://github.com/J-Liu/Keystarter/blob/main/LICENSE", range: urlRange)
         attributedString.addAttribute(.foregroundColor, value: NSColor.linkColor, range: urlRange)
 
         textView.textStorage?.setAttributedString(attributedString)
@@ -1592,17 +1733,17 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
     @objc private func showNotice() {
         let notice = """
-        Keystarter - Lightweight, open-source macOS system utility.
-        Local-first, AI optional.
-        Launcher + Status bar monitor + Clipboard history.
-        Copyright 2026 Jia Liu
+            Keystarter - Lightweight, open-source macOS system utility.
+            Local-first, AI optional.
+            Launcher + Status bar monitor + Clipboard history.
+            Copyright 2026 Jia Liu
 
-        This product includes software developed by Jia Liu.
+            This product includes software developed by Jia Liu.
 
-        The original Keystarter project and its contributors must be credited
-        in any redistribution or derivative work. This attribution notice must
-        be retained in all copies or substantial portions of the software.
-        """
+            The original Keystarter project and its contributors must be credited
+            in any redistribution or derivative work. This attribution notice must
+            be retained in all copies or substantial portions of the software.
+            """
 
         let textView = NSTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 200))
         textView.isEditable = false
@@ -1659,7 +1800,9 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         }
     }
 
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector)
+        -> Bool
+    {
         // Handle Enter key - clear focus to apply changes
         if commandSelector == #selector(insertNewline(_:)) {
             makeFirstResponder(nil)
@@ -1681,7 +1824,9 @@ extension SettingsWindow: NSTableViewDelegate, NSTableViewDataSource {
         }
     }
 
-    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int)
+        -> NSView?
+    {
         switch tableView.identifier?.rawValue {
         case "ignoredAppsTable":
             let ignoredApps = HiddenAppsManager.shared.getAllHidden()
@@ -1692,11 +1837,11 @@ extension SettingsWindow: NSTableViewDelegate, NSTableViewDataSource {
 
             // Create custom cell with icon
             let cellIdentifier = NSUserInterfaceItemIdentifier("appCell")
-            
+
             // Create container view
             let container = NSView()
             container.identifier = cellIdentifier
-            
+
             // App icon
             let iconView = NSImageView()
             if let appIcon = NSWorkspace.shared.icon(forFile: path) as NSImage? {
@@ -1704,14 +1849,14 @@ extension SettingsWindow: NSTableViewDelegate, NSTableViewDataSource {
             }
             iconView.frame = NSRect(x: 2, y: 2, width: 24, height: 24)
             container.addSubview(iconView)
-            
+
             // App name
             let label = NSTextField(labelWithString: name)
             label.font = .systemFont(ofSize: 13)
             label.frame = NSRect(x: 30, y: 4, width: 340, height: 18)
             label.lineBreakMode = .byTruncatingTail
             container.addSubview(label)
-            
+
             container.toolTip = path
             return container
 

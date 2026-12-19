@@ -298,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(
-            withTitle: "Open Keystarter",
+            withTitle: L("menu.open"),
             action: #selector(openLauncherFromMenu),
             keyEquivalent: " "
         )
@@ -308,7 +308,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Monitor toggle
         let monitorEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         let monitorItem = NSMenuItem(
-            title: "Monitor",
+            title: L("menu.monitor"),
             action: #selector(toggleMonitorFromMenu),
             keyEquivalent: "m"
         )
@@ -320,7 +320,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Clipboard toggle
         let clipboardEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
         let clipboardItem = NSMenuItem(
-            title: "Clipboard",
+            title: L("menu.clipboard"),
             action: #selector(toggleClipboardFromMenu),
             keyEquivalent: "c"
         )

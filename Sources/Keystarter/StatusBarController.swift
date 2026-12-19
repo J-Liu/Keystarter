@@ -21,6 +21,15 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         setupIcon()
         setupMenu()
+
+        // Listen for language changes
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(rebuildMenu), name: .languageChanged, object: nil)
+    }
+
+    @objc private func rebuildMenu() {
+        menu.removeAllItems()
+        setupMenu()
     }
 
     private func setupIcon() {
@@ -182,7 +191,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     private func setupMenu() {
         // Open Launcher
         let openItem = NSMenuItem(
-            title: "Open Keystarter",
+            title: L("menu.open"),
             action: #selector(openLauncher),
             keyEquivalent: " "
         )
@@ -195,7 +204,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         // Monitor toggle
         let monitorEnabled = UserDefaults.standard.object(forKey: "status.monitor.enabled") as? Bool ?? true
         monitorMenuItem = NSMenuItem(
-            title: "Monitor",
+            title: L("menu.monitor"),
             action: #selector(toggleMonitor),
             keyEquivalent: "m"
         )
@@ -207,7 +216,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         // Clipboard toggle
         let clipboardEnabled = UserDefaults.standard.object(forKey: "clipboard.enabled") as? Bool ?? true
         clipboardMenuItem = NSMenuItem(
-            title: "Clipboard",
+            title: L("menu.clipboard"),
             action: #selector(toggleClipboard),
             keyEquivalent: "c"
         )
@@ -279,7 +288,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         // Check for Updates (placeholder)
         let updateItem = NSMenuItem(
-            title: "Check for Updates...",
+            title: L("menu.checkUpdates"),
             action: #selector(checkUpdates),
             keyEquivalent: ""
         )
@@ -288,7 +297,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         // Check Permissions
         let permissionsItem = NSMenuItem(
-            title: "Check Permissions...",
+            title: L("menu.checkPermissions"),
             action: #selector(checkPermissions),
             keyEquivalent: ""
         )
@@ -308,7 +317,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         // Settings
         let settingsItem = NSMenuItem(
-            title: "Settings...",
+            title: L("menu.settings"),
             action: #selector(openSettings),
             keyEquivalent: ","
         )
@@ -320,7 +329,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         // About
         let aboutItem = NSMenuItem(
-            title: "About Keystarter",
+            title: L("menu.about"),
             action: #selector(showAbout),
             keyEquivalent: ""
         )
@@ -331,7 +340,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
 
         // Quit
         let quitItem = NSMenuItem(
-            title: "Quit Keystarter",
+            title: L("menu.quit"),
             action: #selector(quit),
             keyEquivalent: "q"
         )

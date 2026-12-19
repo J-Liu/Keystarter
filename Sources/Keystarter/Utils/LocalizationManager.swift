@@ -36,7 +36,8 @@ final class LocalizationManager {
 
     var currentLanguage: Language {
         get {
-            let code = UserDefaults.standard.string(forKey: "app.language") ?? Language.system.rawValue
+            let code =
+                UserDefaults.standard.string(forKey: "app.language") ?? Language.system.rawValue
             return Language(rawValue: code) ?? .system
         }
         set {
@@ -53,7 +54,9 @@ final class LocalizationManager {
             let preferredLanguage = Locale.preferredLanguages.first ?? "en"
             if preferredLanguage.hasPrefix("zh-Hans") {
                 return .simplifiedChinese
-            } else if preferredLanguage.hasPrefix("zh-Hant") || preferredLanguage.hasPrefix("zh-TW") || preferredLanguage.hasPrefix("zh-HK") {
+            } else if preferredLanguage.hasPrefix("zh-Hant") || preferredLanguage.hasPrefix("zh-TW")
+                || preferredLanguage.hasPrefix("zh-HK")
+            {
                 return .traditionalChinese
             } else {
                 return .english
@@ -90,16 +93,16 @@ final class LocalizationManager {
 
             // General Tab
             "settings.theme": "Theme:",
-            "settings.theme.system": "System Default",
+            "settings.theme.system": "System",
             "settings.theme.light": "Light",
             "settings.theme.dark": "Dark",
             "settings.language": "Language:",
-            "settings.language.system": "System Default",
+            "settings.language.system": "System",
             "settings.launcherHotkey": "Launcher Hotkey:",
             "settings.windowSwitcher.enable": "Bring windows to front on Cmd+Tab",
             "settings.hotkey.hint": "Click to record",
             "settings.statusbar": "Status Bar:",
-            "settings.statusbar.system": "System Default",
+            "settings.statusbar.system": "System",
             "settings.statusbar.light": "Light",
             "settings.statusbar.dark": "Dark",
             "settings.statusbar.hidden": "Hidden",
@@ -107,7 +110,8 @@ final class LocalizationManager {
             "settings.opacity": "Opacity:",
             "settings.darkModeIcon.title": "Dark Mode Icon Adjustment",
             "settings.darkModeIcon.enable": "Enable dark mode icon adjustment",
-            "settings.darkModeIcon.info": "Automatically dims and desaturates icons in dark mode for visual comfort. First adjustment may briefly lag due to image processing.",
+            "settings.darkModeIcon.info":
+                "Automatically dims and desaturates icons in dark mode for visual comfort. First adjustment may briefly lag due to image processing.",
             "settings.darkModeIcon.brightness": "Brightness:",
             "settings.darkModeIcon.saturation": "Saturation:",
             "settings.groupBy": "Group By:",
@@ -121,6 +125,15 @@ final class LocalizationManager {
             "settings.monitor.modules": "Status Bar Modules",
             "settings.monitor.enable": "Enable Monitor",
             "settings.monitor.log.enable": "Enable Monitor Log",
+            "settings.memory.color.white": "White",
+            "settings.memory.color.orange": "Orange",
+            "settings.memory.color.red": "Red",
+            "settings.memory.color.blue": "Blue",
+            "settings.memory.color.green": "Green",
+            "settings.memory.color.purple": "Purple",
+            "settings.memory.color.pink": "Pink",
+            "settings.memory.color.teal": "Teal",
+            "settings.memory.color.yellow": "Yellow",
             "settings.cpu.enabled": "CPU Usage",
             "settings.memory.enabled": "Memory Usage",
             "settings.log": "Log:",
@@ -206,7 +219,8 @@ final class LocalizationManager {
             "readlater.autoDelete": "Remove after opening",
             "readlater.log.enable": "Enable Read Later log",
             "readlater.error.title": "Failed to save URL",
-            "readlater.error.permission": "Please allow automation access in System Settings > Privacy & Security > Automation",
+            "readlater.error.permission":
+                "Please allow automation access in System Settings > Privacy & Security > Automation",
             "readlater.error.noBrowser": "No supported browser is active",
 
             // Notes
@@ -222,15 +236,20 @@ final class LocalizationManager {
 
             // Automation Permission Dialog
             "automation.permission.title": "Permission Required",
-            "automation.permission.howto": "Keystarter needs permission to control %@ to get the current URL.",
+            "automation.permission.howto":
+                "Keystarter needs permission to control %@ to get the current URL.",
             "automation.permission.grant": "Grant",
             "automation.permission.adjust": "Adjust Permissions",
-            "automation.permission.retryHint": "Please try again after granting permission in the dialog.",
+            "automation.permission.retryHint":
+                "Please try again after granting permission in the dialog.",
 
             // Menu Items
             "menu.about": "About Keystarter",
             "menu.settings": "Settings...",
+            "menu.open": "Open Keystarter",
             "menu.checkUpdates": "Check for Updates...",
+            "menu.monitor": "Monitor",
+            "menu.clipboard": "Clipboard",
             "menu.windowSwitcher": "Window Switcher",
             "menu.startAtLogin": "Start at Login",
             "menu.notes": "Notes",
@@ -245,11 +264,14 @@ final class LocalizationManager {
 
             // Setup Wizard
             "setup.step.hotkeyLauncher": "Step 1 of 4: Launcher Hotkey",
-            "setup.step.hotkeyLauncher.desc": "Set a global hotkey to open Keystarter from anywhere.\n\nDefault: ⌘ Space",
+            "setup.step.hotkeyLauncher.desc":
+                "Set a global hotkey to open Keystarter from anywhere.\n\nDefault: ⌘ Space",
             "setup.step.accessibility": "Step 2 of 4: Accessibility",
-            "setup.step.accessibility.desc": "Keystarter needs Accessibility permission for global hotkeys.\n\nClick Next to open System Settings.",
+            "setup.step.accessibility.desc":
+                "Keystarter needs Accessibility permission for global hotkeys.\n\nClick Next to open System Settings.",
             "setup.step.automation": "Step 3 of 4: Automation",
-            "setup.step.automation.desc": "Keystarter needs Automation permission to save browser URLs.\n\nClick Next to open System Settings and enable Safari (and other browsers).",
+            "setup.step.automation.desc":
+                "Keystarter needs Automation permission to save browser URLs.\n\nClick Next to open System Settings and enable Safari (and other browsers).",
             "setup.step.done": "Step 4 of 4: Done",
             "setup.step.done.desc": "Setup complete!\n\nYou can now use Keystarter.",
 
@@ -265,10 +287,12 @@ final class LocalizationManager {
             "alert.clear": "Clear",
             "alert.cancel": "Cancel",
             "alert.permissions.title": "Accessibility Permission Required",
-            "alert.permissions.message": "Keystarter needs Accessibility permission to paste content.",
+            "alert.permissions.message":
+                "Keystarter needs Accessibility permission to paste content.",
             "alert.grant": "Grant Permission",
             "alert.indexLimit.title": "Index File Limit Exceeded",
-            "alert.indexLimit.message": "Found %d files, exceeding the limit of %d. Please narrow your scan scope.",
+            "alert.indexLimit.message":
+                "Found %d files, exceeding the limit of %d. Please narrow your scan scope.",
             "alert.ok": "OK",
 
             // Permissions Status
@@ -404,6 +428,15 @@ final class LocalizationManager {
             "settings.monitor.modules": "状态栏模块",
             "settings.monitor.enable": "启用监控",
             "settings.monitor.log.enable": "启用监控日志",
+            "settings.memory.color.white": "白色",
+            "settings.memory.color.orange": "橙色",
+            "settings.memory.color.red": "红色",
+            "settings.memory.color.blue": "蓝色",
+            "settings.memory.color.green": "绿色",
+            "settings.memory.color.purple": "紫色",
+            "settings.memory.color.pink": "粉色",
+            "settings.memory.color.teal": "青色",
+            "settings.memory.color.yellow": "黄色",
             "settings.cpu.enabled": "CPU 使用率",
             "settings.memory.enabled": "内存使用",
             "settings.log": "日志：",
@@ -461,6 +494,11 @@ final class LocalizationManager {
             "settings.power.title": "电源管理",
             "settings.power.preventDisplaySleep": "保持屏幕常亮",
             "settings.power.preventSystemSleep": "保持系统唤醒",
+            "settings.advanced.hiddenApps": "隐藏的应用：",
+            "settings.advanced.hiddenApps.empty": "没有隐藏的应用",
+            "settings.advanced.hiddenApps.add": "添加...",
+            "settings.advanced.hiddenApps.remove": "移除",
+            "settings.advanced.hiddenApps.addTitle": "选择要隐藏的应用",
 
             // Launcher Log
             "settings.launcher.log.enable": "启用启动器日志",
@@ -509,7 +547,10 @@ final class LocalizationManager {
             // Menu Items
             "menu.about": "关于 Keystarter",
             "menu.settings": "设置...",
+            "menu.open": "打开 Keystarter",
             "menu.checkUpdates": "检查更新...",
+            "menu.monitor": "监控",
+            "menu.clipboard": "剪贴板",
             "menu.windowSwitcher": "窗口切换",
             "menu.startAtLogin": "登录时启动",
             "menu.notes": "便签",
@@ -528,7 +569,8 @@ final class LocalizationManager {
             "setup.step.accessibility": "第 2/4 步：辅助功能",
             "setup.step.accessibility.desc": "Keystarter 需要辅助功能权限才能使用全局快捷键。\n\n点击下一步打开系统设置。",
             "setup.step.automation": "第 3/4 步：自动化",
-            "setup.step.automation.desc": "Keystarter 需要自动化权限来保存浏览器 URL。\n\n点击下一步打开系统设置并启用 Safari（及其他浏览器）。",
+            "setup.step.automation.desc":
+                "Keystarter 需要自动化权限来保存浏览器 URL。\n\n点击下一步打开系统设置并启用 Safari（及其他浏览器）。",
             "setup.step.done": "第 4/4 步：完成",
             "setup.step.done.desc": "设置完成！\n\n您现在可以使用 Keystarter 了。",
 
@@ -667,6 +709,11 @@ final class LocalizationManager {
             "settings.statusbar.hidden": "隱藏",
             "settings.cornerRadius": "圓角：",
             "settings.opacity": "透明度：",
+            "settings.darkModeIcon.title": "深色模式圖示調整",
+            "settings.darkModeIcon.enable": "啟用深色模式圖示調整",
+            "settings.darkModeIcon.info": "在深色模式下自動降低圖示亮度和飽和度，提升視覺舒適度。首次調整可能略有延遲，因需處理圖像。",
+            "settings.darkModeIcon.brightness": "亮度：",
+            "settings.darkModeIcon.saturation": "飽和度：",
             "settings.groupBy": "分組方式：",
             "settings.groupBy.frequency": "最常使用",
             "settings.groupBy.category": "按類別",
@@ -677,6 +724,15 @@ final class LocalizationManager {
             "settings.dockIcon.checkbox": "顯示 Dock 圖示",
             "settings.monitor.modules": "狀態列模組",
             "settings.monitor.log.enable": "啟用監控日誌",
+            "settings.memory.color.white": "白色",
+            "settings.memory.color.orange": "橙色",
+            "settings.memory.color.red": "紅色",
+            "settings.memory.color.blue": "藍色",
+            "settings.memory.color.green": "綠色",
+            "settings.memory.color.purple": "紫色",
+            "settings.memory.color.pink": "粉色",
+            "settings.memory.color.teal": "青色",
+            "settings.memory.color.yellow": "黃色",
             "settings.cpu.enabled": "CPU 使用率",
             "settings.memory.enabled": "記憶體使用",
             "settings.contentIndex": "檔案內容索引：",
@@ -770,7 +826,10 @@ final class LocalizationManager {
             // Menu Items
             "menu.about": "關於 Keystarter",
             "menu.settings": "設定...",
+            "menu.open": "開啟 Keystarter",
             "menu.checkUpdates": "檢查更新...",
+            "menu.monitor": "監控",
+            "menu.clipboard": "剪貼簿",
             "menu.windowSwitcher": "視窗切換",
             "menu.startAtLogin": "登入時啟動",
             "menu.notes": "便籤",
@@ -789,7 +848,8 @@ final class LocalizationManager {
             "setup.step.accessibility": "第 2/4 步：輔助功能",
             "setup.step.accessibility.desc": "Keystarter 需要輔助功能權限才能使用全域快速鍵。\n\n點擊下一步開啟系統設定。",
             "setup.step.automation": "第 3/4 步：自動化",
-            "setup.step.automation.desc": "Keystarter 需要自動化權限來儲存瀏覽器 URL。\n\n點擊下一步開啟系統設定並啟用 Safari（及其他瀏覽器）。",
+            "setup.step.automation.desc":
+                "Keystarter 需要自動化權限來儲存瀏覽器 URL。\n\n點擊下一步開啟系統設定並啟用 Safari（及其他瀏覽器）。",
             "setup.step.done": "第 4/4 步：完成",
             "setup.step.done.desc": "設定完成！\n\n您現在可以使用 Keystarter 了。",
 
@@ -896,7 +956,7 @@ final class LocalizationManager {
             "stock.unit.trillion": "萬億",
             "stock.unit.hundredMillion": "億",
             "stock.unit.tenThousand": "萬",
-        ]
+        ],
     ]
 }
 
