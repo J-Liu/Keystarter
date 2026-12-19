@@ -410,8 +410,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow == nil {
             settingsWindow = SettingsWindow()
         }
-        settingsWindow?.selectTab(withIdentifier: "about")
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        // If there's a sheet attached, just bring window to front without making key
+        if settingsWindow?.attachedSheet != nil {
+            settingsWindow?.orderFront(nil)
+        } else {
+            settingsWindow?.selectTab(withIdentifier: "about")
+            settingsWindow?.makeKeyAndOrderFront(nil)
+        }
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -955,8 +960,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow == nil {
             settingsWindow = SettingsWindow()
         }
-        settingsWindow?.selectTab(withIdentifier: "general")
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        // If there's a sheet attached, just bring window to front without making key
+        if settingsWindow?.attachedSheet != nil {
+            settingsWindow?.orderFront(nil)
+        } else {
+            settingsWindow?.selectTab(withIdentifier: "general")
+            settingsWindow?.makeKeyAndOrderFront(nil)
+        }
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -973,8 +983,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsWindow == nil {
             settingsWindow = SettingsWindow()
         }
-        settingsWindow?.makeKeyAndOrderFront(nil)
-        settingsWindow?.selectTab(withIdentifier: "clipboard")
+        // If there's a sheet attached, just bring window to front without making key
+        if settingsWindow?.attachedSheet != nil {
+            settingsWindow?.orderFront(nil)
+        } else {
+            settingsWindow?.makeKeyAndOrderFront(nil)
+            settingsWindow?.selectTab(withIdentifier: "clipboard")
+        }
         NSApp.activate(ignoringOtherApps: true)
     }
 
