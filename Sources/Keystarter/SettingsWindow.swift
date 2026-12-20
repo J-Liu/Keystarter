@@ -35,7 +35,8 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
     private var clipboardEnabledCheckbox: NSButton!
     private var notesEnabledCheckbox: NSButton!
     private var notesFontButton: NSButton!
-    private var notesColorWell: NSColorWell!
+    private var notesLightColorWell: NSColorWell!
+    private var notesDarkColorWell: NSColorWell!
     private var maxCountField: NSTextField!
     private var maxDaysField: NSTextField!
     private var opacityValueLabel: NSTextField!
@@ -690,32 +691,44 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
 
         stack.addArrangedSubview(makeRow(label: L("notes.font"), control: fontRow))
 
-        // Row: Color
-        let colorRow = NSStackView()
-        colorRow.orientation = .horizontal
-        colorRow.spacing = 8
+        // Row: Light Mode Color
+        notesLightColorWell = NSColorWell()
+        // Load saved light color or default
+        if let colorData = UserDefaults.standard.data(forKey: "note.lightColor"),
+           let color = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: colorData) {
+            notesLightColorWell.color = color
+        } else {
+            notesLightColorWell.color = NoteWindow.defaultLightColor
+        }
+        notesLightColorWell.target = self
+        notesLightColorWell.action = #selector(notesLightColorChanged(_:))
+        notesLightColorWell.widthAnchor.constraint(equalToConstant: 44).isActive = true
 
-        notesColorWell = NSColorWell()
-        notesColorWell.color = NoteWindow.getNoteColor()
-        notesColorWell.target = self
-        notesColorWell.action = #selector(notesColorChanged(_:))
-        notesColorWell.widthAnchor.constraint(equalToConstant: 44).isActive = true
-        colorRow.addArrangedSubview(notesColorWell)
+        stack.addArrangedSubview(makeRow(label: L("notes.lightColor"), control: notesLightColorWell))
 
-        let colorLabel = NSTextField(labelWithString: L("notes.color.hint"))
-        colorLabel.textColor = .secondaryLabelColor
-        colorRow.addArrangedSubview(colorLabel)
+        // Row: Dark Mode Color
+        notesDarkColorWell = NSColorWell()
+        // Load saved dark color or default
+        if let colorData = UserDefaults.standard.data(forKey: "note.darkColor"),
+           let color = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: colorData) {
+            notesDarkColorWell.color = color
+        } else {
+            notesDarkColorWell.color = NoteWindow.defaultDarkColor
+        }
+        notesDarkColorWell.target = self
+        notesDarkColorWell.action = #selector(notesDarkColorChanged(_:))
+        notesDarkColorWell.widthAnchor.constraint(equalToConstant: 44).isActive = true
 
-        // Add Reset button to color panel
+        stack.addArrangedSubview(makeRow(label: L("notes.darkColor"), control: notesDarkColorWell))
+
+        // Add Reset button to color panel (shared between both color wells)
         let colorResetButton = NSButton(
-            title: L("notes.reset"), target: self, action: #selector(resetNotesColor(_:)))
+            title: L("notes.reset"), target: self, action: #selector(resetCurrentColorWell(_:)))
         colorResetButton.bezelStyle = .rounded
         let colorAccessoryView = NSView(frame: NSRect(x: 0, y: 0, width: 80, height: 30))
         colorResetButton.frame = NSRect(x: 0, y: 0, width: 70, height: 24)
         colorAccessoryView.addSubview(colorResetButton)
         NSColorPanel.shared.accessoryView = colorAccessoryView
-
-        stack.addArrangedSubview(makeRow(label: L("notes.color"), control: colorRow))
 
         // Section: Log
         let logLabel = NSTextField(labelWithString: L("settings.log"))
@@ -783,12 +796,22 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         NoteClient.shared.updateAppearance()
     }
 
-    @objc private func notesColorChanged(_ sender: NSColorWell) {
+    @objc private func notesLightColorChanged(_ sender: NSColorWell) {
         let color = sender.color
         if let colorData = try? NSKeyedArchiver.archivedData(
             withRootObject: color, requiringSecureCoding: false)
         {
-            UserDefaults.standard.set(colorData, forKey: "note.color")
+            UserDefaults.standard.set(colorData, forKey: "note.lightColor")
+        }
+        NoteClient.shared.updateAppearance()
+    }
+
+    @objc private func notesDarkColorChanged(_ sender: NSColorWell) {
+        let color = sender.color
+        if let colorData = try? NSKeyedArchiver.archivedData(
+            withRootObject: color, requiringSecureCoding: false)
+        {
+            UserDefaults.standard.set(colorData, forKey: "note.darkColor")
         }
         NoteClient.shared.updateAppearance()
     }
@@ -802,10 +825,33 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         NoteClient.shared.updateAppearance()
     }
 
-    @objc private func resetNotesColor(_ sender: NSButton) {
-        UserDefaults.standard.removeObject(forKey: "note.color")
-        notesColorWell?.color = NoteWindow.defaultColor
+    @objc private func resetNotesLightColor(_ sender: NSButton) {
+        UserDefaults.standard.removeObject(forKey: "note.lightColor")
+        notesLightColorWell?.color = NoteWindow.defaultLightColor
         NoteClient.shared.updateAppearance()
+    }
+
+    @objc private func resetNotesDarkColor(_ sender: NSButton) {
+        UserDefaults.standard.removeObject(forKey: "note.darkColor")
+        notesDarkColorWell?.color = NoteWindow.defaultDarkColor
+        NoteClient.shared.updateAppearance()
+    }
+
+    @objc private func resetCurrentColorWell(_ sender: NSButton) {
+        // Determine which color well is active based on NSColorPanel
+        let panel = NSColorPanel.shared
+        // Check if the panel color matches light or dark color well
+        if let lightWell = notesLightColorWell, panel.color == lightWell.color {
+            UserDefaults.standard.removeObject(forKey: "note.lightColor")
+            lightWell.color = NoteWindow.defaultLightColor
+            panel.color = NoteWindow.defaultLightColor
+            NoteClient.shared.updateAppearance()
+        } else if let darkWell = notesDarkColorWell, panel.color == darkWell.color {
+            UserDefaults.standard.removeObject(forKey: "note.darkColor")
+            darkWell.color = NoteWindow.defaultDarkColor
+            panel.color = NoteWindow.defaultDarkColor
+            NoteClient.shared.updateAppearance()
+        }
     }
 
     /// Update Notes checkbox state.

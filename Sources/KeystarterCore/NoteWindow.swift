@@ -245,14 +245,15 @@ public final class NoteWindow: NSPanel {
     }
 
     public static func getNoteColor() -> NSColor {
-        // If user has custom color, use it
-        if let colorData = UserDefaults.standard.data(forKey: "note.color"),
+        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let key = isDark ? "note.darkColor" : "note.lightColor"
+        let defaultColor = isDark ? defaultDarkColor : defaultLightColor
+
+        if let colorData = UserDefaults.standard.data(forKey: key),
            let color = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSColor.self, from: colorData) {
             return color
         }
-        // Otherwise, return default based on appearance
-        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        return isDark ? defaultDarkColor : defaultLightColor
+        return defaultColor
     }
 
     public static func getNoteFont() -> NSFont {
