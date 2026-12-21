@@ -61,8 +61,8 @@ public final class NoteWindow: NSPanel {
 
         minSize = NSSize(width: 150, height: 100)
 
-        // Listen for appearance changes
-        NotificationCenter.default.addObserver(
+        // Listen for appearance changes (distributed notification for system theme)
+        DistributedNotificationCenter.default.addObserver(
             self,
             selector: #selector(systemAppearanceChanged),
             name: NSNotification.Name("AppleInterfaceThemeChangedNotification"),
@@ -71,14 +71,12 @@ public final class NoteWindow: NSPanel {
     }
 
     @objc private func systemAppearanceChanged() {
-        // Only update if user hasn't set a custom color
-        if UserDefaults.standard.data(forKey: "note.color") == nil {
-            updateAppearance()
-        }
+        // Always update appearance when system theme changes
+        updateAppearance()
     }
 
     deinit {
-        NotificationCenter.default.removeObserver(self)
+        DistributedNotificationCenter.default.removeObserver(self)
     }
     
     private func setupTitleBar() {
