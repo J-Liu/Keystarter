@@ -1226,6 +1226,20 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             guard let self = self, self.isVisible else { return event }
             // When recording hotkey, let the recorder handle it (don't intercept)
             if HotkeyRecorderButton.isAnyRecording { return event }
+
+            // If there's a sheet attached, close the sheet instead of the window
+            if let sheet = self.attachedSheet {
+                if event.keyCode == 53 {  // Esc
+                    NSApp.endSheet(sheet)
+                    return nil
+                }
+                if event.modifierFlags.contains(.command) && event.keyCode == 13 {  // Cmd+W
+                    NSApp.endSheet(sheet)
+                    return nil
+                }
+                return event
+            }
+
             if event.keyCode == 53 {  // Esc
                 // If there's a focused control, clear focus first
                 if firstResponder != nil && firstResponder != self {
