@@ -1312,6 +1312,7 @@ final class LauncherWindow: NSWindow {
         nameField.font = .systemFont(ofSize: 12)
         nameField.lineBreakMode = .byTruncatingTail
         nameField.maximumNumberOfLines = 2
+        nameField.isSelectable = false  // Make text non-selectable so clicks go to parent view
         view.addSubview(nameField)
 
         let clickGesture = NSClickGestureRecognizer(target: self, action: #selector(gridItemClicked(_:)))

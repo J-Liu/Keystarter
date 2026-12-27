@@ -1230,11 +1230,11 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             // If there's a sheet attached, close the sheet instead of the window
             if let sheet = self.attachedSheet {
                 if event.keyCode == 53 {  // Esc
-                    NSApp.endSheet(sheet)
+                    self.endSheet(sheet)
                     return nil
                 }
                 if event.modifierFlags.contains(.command) && event.keyCode == 13 {  // Cmd+W
-                    NSApp.endSheet(sheet)
+                    self.endSheet(sheet)
                     return nil
                 }
                 return event
