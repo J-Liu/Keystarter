@@ -6,7 +6,7 @@ import AppKit
 /// Message port name for IPC between main app and helper
 public enum NoteIPC {
     public static let portName = "com.keystarter.note.helper"
-    
+
     /// Message types
     public enum MessageType: Int {
         case createNote = 1
@@ -18,32 +18,41 @@ public enum NoteIPC {
         case noteCreated = 100
         case noteDeleted = 101
     }
-    
+
     /// Create message data for a command
-    public static func createMessage(type: MessageType, noteId: UUID? = nil) -> Data {
+    public static func createMessage(type: MessageType, noteId: UUID? = nil, theme: String? = nil) -> Data {
         var data = Data()
         var typeValue = Int32(type.rawValue).littleEndian
         data.append(contentsOf: withUnsafeBytes(of: &typeValue) { Array($0) })
         if let noteId = noteId {
             data.append(noteId.uuidString.data(using: .utf8)!)
+        } else if let theme = theme {
+            // For updateAppearance, include theme setting
+            data.append(theme.data(using: .utf8)!)
         }
         return data
     }
-    
+
     /// Parse message data
-    public static func parseMessage(_ data: Data) -> (type: MessageType, noteId: UUID?) {
-        guard data.count >= 4 else { return (.createNote, nil) }
-        
+    public static func parseMessage(_ data: Data) -> (type: MessageType, noteId: UUID?, theme: String?) {
+        guard data.count >= 4 else { return (.createNote, nil, nil) }
+
         let typeRaw = data.prefix(4).withUnsafeBytes { $0.load(as: Int32.self).littleEndian }
         let type = MessageType(rawValue: Int(typeRaw)) ?? .createNote
-        
+
         if data.count > 4 {
-            let idString = String(data: data.dropFirst(4), encoding: .utf8) ?? ""
-            let noteId = UUID(uuidString: idString)
-            return (type, noteId)
+            let extraData = data.dropFirst(4)
+            if type == .updateAppearance {
+                let theme = String(data: extraData, encoding: .utf8) ?? "system"
+                return (type, nil, theme)
+            } else {
+                let idString = String(data: extraData, encoding: .utf8) ?? ""
+                let noteId = UUID(uuidString: idString)
+                return (type, noteId, nil)
+            }
         }
-        
-        return (type, nil)
+
+        return (type, nil, nil)
     }
 }
 

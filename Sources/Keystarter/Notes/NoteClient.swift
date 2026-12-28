@@ -78,18 +78,37 @@ final class NoteClient {
     
     private func sendToHelper(type: NoteIPC.MessageType, noteId: UUID? = nil) {
         ensureHelperRunning()
-        
+
         let messageData = NoteIPC.createMessage(type: type, noteId: noteId)
-        
+
         guard let messagePort = CFMessagePortCreateRemote(nil, NoteIPC.portName as CFString) else {
             NSLog("[NoteClient] Cannot connect to helper message port")
             return
         }
-        
+
         CFMessagePortSendRequest(
             messagePort,
             0,
             messageData as CFData,
+            5.0,
+            5.0,
+            nil,
+            nil
+        )
+    }
+
+    private func sendToHelper(data: Data) {
+        ensureHelperRunning()
+
+        guard let messagePort = CFMessagePortCreateRemote(nil, NoteIPC.portName as CFString) else {
+            NSLog("[NoteClient] Cannot connect to helper message port")
+            return
+        }
+
+        CFMessagePortSendRequest(
+            messagePort,
+            0,
+            data as CFData,
             5.0,
             5.0,
             nil,
@@ -148,7 +167,10 @@ final class NoteClient {
     }
     
     func updateAppearance() {
-        sendToHelper(type: .updateAppearance)
+        // Include current theme setting in the message
+        let theme = UserDefaults.standard.string(forKey: "app.theme") ?? "system"
+        let message = NoteIPC.createMessage(type: .updateAppearance, theme: theme)
+        sendToHelper(data: message)
     }
     
     func terminateHelper() {

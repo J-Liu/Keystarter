@@ -9,6 +9,99 @@ private class FlippedView: NSView {
     override var isFlipped: Bool { true }
 }
 
+/// A focusable button that can accept keyboard focus
+private class FocusableButton: NSControl {
+    private var label: NSTextField!
+
+    var title: String = "" {
+        didSet {
+            label?.stringValue = title
+        }
+    }
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        setup()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setup()
+    }
+
+    private func setup() {
+        wantsLayer = true
+        layer?.cornerRadius = 4
+        layer?.borderWidth = 0
+        updateBackgroundColor()
+
+        label = NSTextField(frame: bounds)
+        label.isBezeled = false
+        label.drawsBackground = false
+        label.isEditable = false
+        label.isSelectable = false
+        label.font = NSFont.systemFont(ofSize: 12, weight: .medium)
+        label.textColor = NSColor.textColor
+        label.alignment = .center
+        label.autoresizingMask = [.width, .height]
+        label.cell?.wraps = false
+        label.cell?.isScrollable = true
+        addSubview(label)
+    }
+
+    private func updateBackgroundColor() {
+        NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        let font = label.font ?? NSFont.systemFont(ofSize: 12, weight: .medium)
+        let textSize = (title as NSString).size(withAttributes: [.font: font])
+        let textHeight = textSize.height
+        let yOffset = (bounds.height - textHeight) / 2
+        label.frame = NSRect(x: 0, y: yOffset, width: bounds.width, height: textHeight)
+    }
+
+    override var acceptsFirstResponder: Bool { true }
+
+    override func becomeFirstResponder() -> Bool {
+        let result = super.becomeFirstResponder()
+        if result {
+            layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.2).cgColor
+        }
+        return result
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let result = super.resignFirstResponder()
+        if result {
+            updateBackgroundColor()
+        }
+        return result
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.15).cgColor
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        updateBackgroundColor()
+        sendAction(action, to: target)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == 36 { // Enter key
+            sendAction(action, to: target)
+        } else if event.keyCode == 48 { // Tab key
+            super.keyDown(with: event)
+        } else {
+            super.keyDown(with: event)
+        }
+    }
+}
+
 /// Custom search field to adjust search icon position
 private class CustomSearchField: NSSearchField {
     var iconVerticalOffset: CGFloat = 0
@@ -28,25 +121,39 @@ private class CustomSearchField: NSSearchField {
     }
 }
 
+/// Custom text field that can intercept Tab key for navigation
+private class LauncherTextField: NSTextField {
+    weak var launcherWindow: LauncherWindow?
+}
+
 /// A borderless, centered, floating window that hosts the launcher UI.
 /// Hides automatically when it loses focus.
 final class LauncherWindow: NSWindow {
 
     private var container: NSVisualEffectView!
-    private var searchField: NSSearchField!
+    private var searchField: NSTextField!  // Text field for search input
+    private var searchFieldContainer: NSView!  // Container that looks like search field
+    private var searchIconView: NSImageView!
+    private var tokenContainer: NSView!  // Container for token inside search field
     private var tableView: NSTableView!
     private var scrollView: NSScrollView!
     private var previewScrollView: NSScrollView!
     private var previewTextView: NSTextView!
     private var gridView: FlippedView!
     private var gridScrollView: NSScrollView!
+    private var categoryScrollView: NSScrollView!
+    private var categoryButtonsContainer: NSView!
+    private var categoryTokenView: NSView?
     private var isSearchMode = false
+    private var selectedCategory: String? = nil
+    private var categoryApps: [LaunchItem] = []  // Apps in the selected category for local filtering
 
     /// Grid selection mode (when no search input, arrow keys enter this mode)
     private var isGridSelectMode = false
     private var selectedGridIndex: Int = 0
     private var gridAppItems: [LaunchItem] = []  // Apps currently displayed in grid
     private var gridItemViews: [NSView] = []  // Grid item views for highlighting
+    private var categoryButtonFocusIndex: Int = -1  // -1 means no focus on category buttons
 
     /// Data source for the result list.
     private var results: [LaunchItem] = []
@@ -109,7 +216,37 @@ final class LauncherWindow: NSWindow {
         self.isMovableByWindowBackground = true
         self.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
+        // Disable automatic key view loop so Tab key reaches sendEvent
+        autorecalculatesKeyViewLoop = false
+
         setupUI()
+
+        // Listen for app appearance changes (when user changes theme in settings)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appAppearanceChanged),
+            name: NSNotification.Name("NSAppearanceChangedNotification"),
+            object: nil
+        )
+
+        // Listen for system appearance changes (when macOS theme changes)
+        DistributedNotificationCenter.default.addObserver(
+            self,
+            selector: #selector(systemAppearanceChanged),
+            name: NSNotification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil
+        )
+
+        // Listen for language changes
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(languageChanged),
+            name: .languageChanged,
+            object: nil
+        )
+
+        // Set initial colors
+        updateAppearanceColors()
 
         // Monitor app directories for changes (new/uninstalled apps)
         setupAppDirectoryMonitoring()
@@ -129,6 +266,12 @@ final class LauncherWindow: NSWindow {
 
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self = self, self.isVisible else { return event }
+
+            // Tab - navigate category buttons
+            if event.keyCode == 48 {
+                self.handleTabKey(shift: event.modifierFlags.contains(.shift))
+                return nil
+            }
 
             // Esc - close window or exit grid select mode
             if event.keyCode == 53 {
@@ -382,32 +525,55 @@ final class LauncherWindow: NSWindow {
         let viewWidth = frame.width
         let viewHeight = frame.height
 
-        // Search field with custom class for icon position adjustment
-        searchField = CustomSearchField(frame: NSRect(
-            x: 16,
+        // Search field container (looks like search field, holds token + text field)
+        searchFieldContainer = NSView(frame: NSRect(
+            x: 20,
             y: viewHeight - 56,
-            width: viewWidth - 64,
+            width: viewWidth - 68,
             height: 40
         ))
-        searchField.autoresizingMask = [.maxYMargin]
-        searchField.font = .systemFont(ofSize: 20)
+        searchFieldContainer.autoresizingMask = [.maxYMargin, .width]
+        searchFieldContainer.wantsLayer = true
+        searchFieldContainer.layer?.cornerRadius = 10
+        NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+            searchFieldContainer.layer?.backgroundColor = NSColor.textBackgroundColor.cgColor
+        }
+        container.addSubview(searchFieldContainer)
+
+        // Token container (inside search field, for category token)
+        tokenContainer = NSView(frame: NSRect(x: 8, y: 6, width: 0, height: 28))
+        tokenContainer.wantsLayer = true
+        tokenContainer.layer?.cornerRadius = 6
+        searchFieldContainer.addSubview(tokenContainer)
+        
+        // Search text field (plain text field, vertically centered)
+        let searchFont = NSFont.systemFont(ofSize: 18)
+        let searchTextHeight = "Search".size(withAttributes: [.font: searchFont]).height
+        let containerHeight: CGFloat = 40
+        let searchY = (containerHeight - searchTextHeight) / 2
+        
+        searchField = LauncherTextField(frame: NSRect(
+            x: 8,
+            y: searchY,
+            width: searchFieldContainer.bounds.width - 16,
+            height: searchTextHeight
+        ))
+        (searchField as? LauncherTextField)?.launcherWindow = self
+        searchField.autoresizingMask = [.width]
+        searchField.font = searchFont
         searchField.focusRingType = .none
         searchField.delegate = self
         searchField.target = self
         searchField.action = #selector(searchFieldChanged)
-        searchField.sendsSearchStringImmediately = true
-
-        // Set icon vertical offset (positive = move down)
-        if let customField = searchField as? CustomSearchField {
-            customField.iconVerticalOffset = 0  // Make icon for visual centering
-        }
-
-        if let cell = searchField.cell as? NSSearchFieldCell {
-            cell.sendsWholeSearchString = false
-            cell.sendsSearchStringImmediately = true
-        }
-
-        container.addSubview(searchField)
+        searchField.isBezeled = false
+        searchField.drawsBackground = false
+        searchField.isEditable = true
+        searchField.placeholderString = L("launcher.search.placeholder")
+        searchField.textColor = NSColor.textColor
+        searchField.alignment = .left
+        searchField.cell?.wraps = false
+        searchField.cell?.isScrollable = true
+        searchFieldContainer.addSubview(searchField)
 
         // Settings button (gear icon)
         let settingsButton = NSButton(frame: NSRect(
@@ -426,23 +592,28 @@ final class LauncherWindow: NSWindow {
         settingsButton.toolTip = "Settings"
         container.addSubview(settingsButton)
 
-        // Grid view (default view)
+        // Category buttons row (below search field)
+        setupCategoryButtons(container: container, viewWidth: viewWidth, viewHeight: viewHeight)
+
+        // Grid view (default view) - creates gridScrollView first
         setupGridView(container: container, viewWidth: viewWidth, viewHeight: viewHeight)
 
         // List view (search results)
         setupListView(container: container, viewWidth: viewWidth, viewHeight: viewHeight)
 
-        // Preview panel (right side)
+        // Preview panel (right side) - hidden by default, shown in search mode
+        let categoryRowHeight: CGFloat = 34
         previewScrollView = NSScrollView(frame: NSRect(
             x: 500,
             y: 16,
             width: viewWidth - 516,
-            height: viewHeight - 80
+            height: viewHeight - 80 - categoryRowHeight
         ))
         previewScrollView.autoresizingMask = [.width, .height]
         previewScrollView.hasVerticalScroller = true
         previewScrollView.drawsBackground = false
         previewScrollView.borderType = .noBorder
+        previewScrollView.isHidden = true
 
         previewTextView = NSTextView(frame: previewScrollView.bounds)
         previewTextView.isEditable = false
@@ -460,12 +631,273 @@ final class LauncherWindow: NSWindow {
         container.addSubview(previewScrollView)
     }
 
+    private func setupCategoryButtons(container: NSView, viewWidth: CGFloat, viewHeight: CGFloat) {
+        // Category buttons row: button height + 4px padding
+        let buttonHeight: CGFloat = 30
+        let rowHeight: CGFloat = buttonHeight + 4  // 34, with 2px top and bottom padding
+
+        // Scroll view for category buttons (horizontal scroll only, no scrollbar)
+        // x=28 to align with search field (searchFieldContainer.x=20 + searchField.x=8)
+        categoryScrollView = NSScrollView(frame: NSRect(
+            x: 28,
+            y: viewHeight - 56 - rowHeight - 4,
+            width: viewWidth - 44,
+            height: rowHeight
+        ))
+        categoryScrollView.hasHorizontalScroller = false
+        categoryScrollView.hasVerticalScroller = false
+        categoryScrollView.drawsBackground = false
+        categoryScrollView.borderType = .noBorder
+        categoryScrollView.autoresizingMask = [.width, .minYMargin]
+        
+        // Disable vertical scrolling and elasticity
+        categoryScrollView.verticalScrollElasticity = .none
+        categoryScrollView.horizontalScrollElasticity = .allowed
+        
+        // Remove default content insets from clip view
+        let clipView = categoryScrollView.contentView
+        clipView.drawsBackground = false
+        clipView.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        
+        // Container for buttons (exact height)
+        categoryButtonsContainer = NSView(frame: NSRect(x: 0, y: 0, width: viewWidth - 32, height: rowHeight))
+        categoryScrollView.documentView = categoryButtonsContainer
+        
+        container.addSubview(categoryScrollView)
+    }
+    
+    private func updateCategoryButtons() {
+        // Clear existing buttons
+        for subview in categoryButtonsContainer.subviews {
+            subview.removeFromSuperview()
+        }
+        
+        // Collect unique categories from apps
+        var categories = Set<String>()
+        for app in results {
+            if let category = app.category {
+                categories.insert(category)
+            }
+        }
+        
+        // Sort categories alphabetically
+        let sortedCategories = categories.sorted()
+        
+        // Layout constants
+        let buttonHeight: CGFloat = 30
+        let buttonSpacing: CGFloat = 3  // 3px spacing between buttons
+        let verticalPadding: CGFloat = 2  // 2px vertical padding
+
+        var xOffset: CGFloat = 0  // First button starts at 0, aligned with search field (scrollView.x accounts for offset)
+        
+        // Add category buttons
+        for (index, category) in sortedCategories.enumerated() {
+            let button = createCategoryButton(title: category)
+            button.tag = index
+            button.target = self
+            button.action = #selector(categoryButtonClicked(_:))
+            // Calculate button width based on title
+            let titleSize = (category as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 12, weight: .medium)])
+            let buttonWidth = titleSize.width + 16
+            button.frame = NSRect(x: xOffset, y: verticalPadding, width: buttonWidth, height: buttonHeight)
+            categoryButtonsContainer.addSubview(button)
+            xOffset = button.frame.maxX + buttonSpacing
+        }
+        
+        // Update container width only (height stays fixed)
+        let currentHeight = categoryButtonsContainer.frame.height
+        categoryButtonsContainer.frame = NSRect(x: 0, y: 0, width: max(xOffset, categoryScrollView.bounds.width), height: currentHeight)
+    }
+    
+    private func createCategoryButton(title: String) -> FocusableButton {
+        let button = FocusableButton()
+        button.title = title
+        button.target = self
+        button.action = #selector(categoryButtonClicked(_:))
+        return button
+    }
+    
+    @objc private func categoryButtonClicked(_ sender: FocusableButton) {
+        // Highlight the selected button
+        for case let button as FocusableButton in categoryButtonsContainer.subviews {
+            if button.tag == sender.tag {
+                button.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.15).cgColor
+                button.layer?.borderWidth = 1
+                button.layer?.borderColor = NSColor.controlAccentColor.cgColor
+            } else {
+                NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+                    button.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+                }
+                button.layer?.borderWidth = 0
+            }
+        }
+
+        // Set selected category and enter filter mode
+        selectedCategory = sender.title
+        showCategoryToken(category: sender.title)
+        // Enter filter mode - get apps in this category for local filtering
+        categoryApps = results.filter { $0.category == sender.title }
+        // Show all apps in this category (instant, no search)
+        filterCategoryApps(query: searchField.stringValue)
+    }
+    
+    private func showCategoryToken(category: String) {
+        // Remove existing token
+        removeCategoryToken()
+        
+        // Token dimensions
+        let tokenHeight: CGFloat = 28
+        let labelFont = NSFont.systemFont(ofSize: 13, weight: .medium)
+        let closeSize: CGFloat = 14
+        let hPadding: CGFloat = 6
+        
+        // Calculate token width
+        let labelText = category
+        let labelTextSize = (labelText as NSString).size(withAttributes: [.font: labelFont])
+        let tokenWidth = hPadding + labelTextSize.width + 4 + closeSize + hPadding
+        
+        // Token container - the "jelly block" inside search field, at left edge
+        tokenContainer.frame = NSRect(x: 8, y: 6, width: tokenWidth, height: tokenHeight)
+        NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+            tokenContainer.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+        }
+        tokenContainer.layer?.borderWidth = 0
+        
+        // Add label (vertically centered)
+        let labelHeight = labelTextSize.height
+        let label = NSTextField(frame: NSRect(x: hPadding, y: (tokenHeight - labelHeight) / 2, width: labelTextSize.width + 4, height: labelHeight))
+        label.stringValue = category
+        label.isBezeled = false
+        label.drawsBackground = false
+        label.isEditable = false
+        label.font = labelFont
+        label.textColor = NSColor.textColor
+        label.alignment = .left
+        label.isSelectable = false
+        tokenContainer.addSubview(label)
+        
+        // Add close button (vertically centered)
+        let closeButton = NSButton(frame: NSRect(x: tokenWidth - hPadding - closeSize, y: (tokenHeight - closeSize) / 2, width: closeSize, height: closeSize))
+        closeButton.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "Remove")
+        closeButton.bezelStyle = .regularSquare
+        closeButton.isBordered = false
+        closeButton.contentTintColor = NSColor.secondaryLabelColor
+        closeButton.target = self
+        closeButton.action = #selector(removeTokenClicked)
+        tokenContainer.addSubview(closeButton)
+        
+        categoryTokenView = tokenContainer
+        
+        // Move search text field right to make room for token
+        let searchFieldStartX = 8 + tokenWidth + 4
+        var searchFrame = searchField.frame
+        searchFrame.origin.x = searchFieldStartX
+        searchFrame.size.width = searchFieldContainer.bounds.width - searchFieldStartX - 8
+        searchField.frame = searchFrame
+    }
+    
+    private func removeCategoryToken() {
+        // Clear token container
+        for subview in tokenContainer.subviews {
+            subview.removeFromSuperview()
+        }
+        tokenContainer.frame = NSRect(x: 8, y: 6, width: 0, height: 28)
+        tokenContainer.layer?.backgroundColor = NSColor.clear.cgColor
+        categoryTokenView = nil
+        
+        // Reset search field position
+        var searchFrame = searchField.frame
+        searchFrame.origin.x = 8
+        searchFrame.size.width = searchFieldContainer.bounds.width - 16
+        searchField.frame = searchFrame
+    }
+    
+    @objc private func removeTokenClicked() {
+        selectedCategory = nil
+        categoryApps = []
+        categoryButtonFocusIndex = -1  // Reset button focus
+        removeCategoryToken()
+
+        // Reset button states
+        NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+            for case let button as FocusableButton in categoryButtonsContainer.subviews {
+                button.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+                button.layer?.borderWidth = 0
+            }
+        }
+
+        // Return to default launcher state
+        isSearchMode = false
+        gridScrollView.isHidden = false
+        scrollView.isHidden = true
+        previewScrollView.isHidden = true
+        updateGridView()
+    }
+
+    /// Navigate between category buttons with Tab/Shift+Tab
+    private func navigateCategoryButtons(forward: Bool) {
+        let buttons = categoryButtonsContainer.subviews.compactMap { $0 as? FocusableButton }.sorted { $0.frame.origin.x < $1.frame.origin.x }
+
+        guard !buttons.isEmpty else { return }
+
+        if forward {
+            categoryButtonFocusIndex += 1
+            if categoryButtonFocusIndex >= buttons.count {
+                categoryButtonFocusIndex = 0
+            }
+        } else {
+            categoryButtonFocusIndex -= 1
+            if categoryButtonFocusIndex < 0 {
+                categoryButtonFocusIndex = buttons.count - 1
+            }
+        }
+
+        // Transfer focus to the selected button
+        let button = buttons[categoryButtonFocusIndex]
+        _ = NSApp.keyWindow?.makeFirstResponder(button) ?? false
+
+        // Scroll to make the button visible
+        let buttonFrame = button.frame
+        let scrollViewWidth = categoryScrollView.bounds.width
+        let currentOffset = categoryScrollView.contentView.bounds.origin.x
+
+        // Calculate if button is visible
+        let buttonLeft = buttonFrame.origin.x
+        let buttonRight = buttonFrame.origin.x + buttonFrame.width
+
+        // If button is to the left of visible area
+        if buttonLeft < currentOffset {
+            categoryScrollView.contentView.scroll(to: NSPoint(x: buttonLeft, y: 0))
+        }
+        // If button is to the right of visible area
+        else if buttonRight > currentOffset + scrollViewWidth {
+            let newOffset = buttonRight - scrollViewWidth
+            categoryScrollView.contentView.scroll(to: NSPoint(x: newOffset, y: 0))
+        }
+    }
+
+    /// Activate the focused category button with Enter
+    private func activateFocusedCategoryButton() {
+        let buttons = categoryButtonsContainer.subviews.compactMap { $0 as? FocusableButton }.sorted { $0.frame.origin.x < $1.frame.origin.x }
+
+        guard categoryButtonFocusIndex >= 0 && categoryButtonFocusIndex < buttons.count else { return }
+
+        let button = buttons[categoryButtonFocusIndex]
+        categoryButtonClicked(button)
+        categoryButtonFocusIndex = -1  // Reset focus
+        
+        // Return focus to search field
+        makeFirstResponder(searchField)
+    }
+
     private func setupGridView(container: NSView, viewWidth: CGFloat, viewHeight: CGFloat) {
+        // Category buttons row height (must match setupCategoryButtons)
+        let categoryRowHeight: CGFloat = 34
         gridScrollView = NSScrollView(frame: NSRect(
             x: 16,
             y: 16,
             width: viewWidth - 32,
-            height: viewHeight - 80
+            height: viewHeight - 80 - categoryRowHeight
         ))
         gridScrollView.autoresizingMask = [.width, .height]
         gridScrollView.hasVerticalScroller = true
@@ -478,11 +910,13 @@ final class LauncherWindow: NSWindow {
     }
 
     private func setupListView(container: NSView, viewWidth: CGFloat, viewHeight: CGFloat) {
+        // Category buttons row height (must match setupCategoryButtons)
+        let categoryRowHeight: CGFloat = 34
         scrollView = NSScrollView(frame: NSRect(
             x: 16,
             y: 16,
             width: viewWidth - 320,
-            height: viewHeight - 80
+            height: viewHeight - 80 - categoryRowHeight
         ))
         scrollView.autoresizingMask = [.maxXMargin, .height]
         scrollView.hasVerticalScroller = true
@@ -591,15 +1025,14 @@ final class LauncherWindow: NSWindow {
         // Don't switch input source here - wait until window has focus
         isHandlingDockClick = true
 
-        // Reset search
+        // Reset search and view states BEFORE showing window
         searchField.stringValue = ""
         isSearchMode = false
         isGridSelectMode = false
         selectedGridIndex = 0
         gridScrollView.isHidden = false
         scrollView.isHidden = true
-        previewScrollView.isHidden = true // Hide preview in grid mode
-        updateGridView()
+        previewScrollView.isHidden = true
         previewTextView.string = ""
 
         // Reset autocomplete and history
@@ -608,9 +1041,13 @@ final class LauncherWindow: NSWindow {
         historyIndex = -1
         currentInput = ""
 
+        // Update grid view with current data (may be empty if still loading)
+        updateGridView()
+
         // Center on the screen with mouse cursor (multi-monitor support)
         centerOnMouseScreen()
 
+        // Now show the window - all states are already set correctly
         makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         makeFirstResponder(searchField)
@@ -630,6 +1067,8 @@ final class LauncherWindow: NSWindow {
         guard isVisible else { return }
         isHandlingDockClick = true
         orderOut(nil)
+        // Reset button focus index
+        categoryButtonFocusIndex = -1
         // Restore input source immediately after hiding
         restoreInputSource()
         // Normalize scores in background (prevents overflow, preserves ordering)
@@ -640,6 +1079,37 @@ final class LauncherWindow: NSWindow {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             self?.isHandlingDockClick = false
         }
+    }
+
+    /// Update colors based on current appearance (dark/light mode)
+    private func updateAppearanceColors() {
+        // Get colors in the context of app's effective appearance
+        NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+            searchFieldContainer.layer?.backgroundColor = NSColor.textBackgroundColor.cgColor
+
+            for case let button as FocusableButton in categoryButtonsContainer.subviews {
+                button.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+            }
+        }
+    }
+
+    @objc private func appAppearanceChanged() {
+        updateAppearanceColors()
+    }
+
+    @objc private func systemAppearanceChanged() {
+        // System theme changed - update colors if app theme is set to "system"
+        let appTheme = UserDefaults.standard.string(forKey: "app.theme") ?? "system"
+        if appTheme == "system" {
+            // Small delay to let the system appearance propagate
+            DispatchQueue.main.async {
+                self.updateAppearanceColors()
+            }
+        }
+    }
+
+    @objc private func languageChanged() {
+        searchField.placeholderString = L("launcher.search.placeholder")
     }
 
     /// Center the window on the screen where the mouse cursor is located.
@@ -672,10 +1142,54 @@ final class LauncherWindow: NSWindow {
         // Always restore input source when window loses key status
         // This handles all cases: click outside, app switch, window close, etc.
         restoreInputSource()
+        
+        // Clear token state when window loses focus
+        if selectedCategory != nil {
+            selectedCategory = nil
+            categoryApps = []
+            categoryButtonFocusIndex = -1  // Reset button focus
+            removeCategoryToken()
+            // Reset button states
+            NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+                for case let button as FocusableButton in categoryButtonsContainer.subviews {
+                    button.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+                    button.layer?.borderWidth = 0
+                }
+            }
+            // Reset to default mode
+            isSearchMode = false
+        }
     }
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    // Intercept all events at window level
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown && event.keyCode == 48 { // Tab key
+            // Ignore caps lock when checking for shift
+            let isShift = event.modifierFlags.intersection(.deviceIndependentFlagsMask).contains(.shift)
+            handleTabKey(shift: isShift)
+            return
+        }
+        super.sendEvent(event)
+    }
+
+    // MARK: - Logging
+
+    private func log(_ message: String) {
+        guard LogSettings.shared.launcherLogEnabled else { return }
+        LogSettings.write("[Launcher] \(message)", to: LogSettings.shared.launcherLogPath)
+    }
+
+    /// Handle Tab key from custom text field
+    func handleTabKey(shift: Bool) {
+        if !isSearchMode && selectedCategory == nil {
+            navigateCategoryButtons(forward: !shift)
+        } else {
+            performAutocomplete()
+        }
+    }
 
     // MARK: - Actions
 
@@ -690,6 +1204,13 @@ final class LauncherWindow: NSWindow {
         // Cancel previous search
         searchDebounceWorkItem?.cancel()
 
+        // If in filter mode (category selected), do local filtering on category apps
+        if selectedCategory != nil {
+            // No debounce for local filtering - instant response
+            filterCategoryApps(query: query)
+            return
+        }
+
         // If empty, update immediately
         if query.isEmpty {
             filterResultsAsync(query: query, searchId: 0)
@@ -702,6 +1223,37 @@ final class LauncherWindow: NSWindow {
         }
         searchDebounceWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: workItem)
+    }
+
+    /// Filter apps within the selected category (local, instant)
+    private func filterCategoryApps(query: String) {
+        guard let _ = selectedCategory else { return }
+
+        let filtered: [LaunchItem]
+        if query.isEmpty {
+            // Show all apps in this category
+            filtered = categoryApps
+        } else {
+            // Filter by name using fuzzy match
+            let queryLower = query.lowercased()
+            filtered = categoryApps.filter { app in
+                let nameLower = app.name.lowercased()
+                // Simple contains match for instant filtering
+                if nameLower.contains(queryLower) {
+                    return true
+                }
+                // Also try pinyin for Chinese app names
+                let pinyin = PinyinConverter.shared.fullPinyin(app.name).lowercased()
+                return pinyin.contains(queryLower)
+            }
+        }
+
+        isSearchMode = true
+        gridScrollView.isHidden = false
+        scrollView.isHidden = true
+        previewScrollView.isHidden = true
+        filteredResults = filtered
+        updateGridView()
     }
 
     private func filterResultsAsync(query: String, searchId: Int) {
@@ -761,6 +1313,11 @@ final class LauncherWindow: NSWindow {
                     // Create new LaunchItem if not found
                     appResults.append(LaunchItem(name: entry.name, path: entry.path, type: .application, category: nil))
                 }
+            }
+            
+            // Apply category filter if selected
+            if let category = self.selectedCategory {
+                appResults = appResults.filter { $0.category == category }
             }
 
             // Secondary sort: match score first, then new apps, then name length
@@ -860,13 +1417,25 @@ final class LauncherWindow: NSWindow {
     }
 
     private func applyFilterResults(query: String, merged: [LaunchItem]) {
-        if query.isEmpty {
+        if query.isEmpty && selectedCategory == nil {
             isSearchMode = false
             gridScrollView.isHidden = false
             scrollView.isHidden = true
             previewScrollView.isHidden = true
             updateGridView()
             previewTextView.string = ""
+            return
+        }
+
+        // If there's a selected category (token), show grid instead of list
+        if selectedCategory != nil {
+            isSearchMode = true
+            gridScrollView.isHidden = false
+            scrollView.isHidden = true
+            previewScrollView.isHidden = true
+            
+            filteredResults = merged
+            updateGridView()
             return
         }
 
@@ -1135,30 +1704,36 @@ final class LauncherWindow: NSWindow {
         let columns = Int(gridView.bounds.width / (itemWidth + spacing))
         let groupHeaderHeight: CGFloat = 24
 
-        // Read grouping preference
-        let groupBy = UserDefaults.standard.string(forKey: "launcher.groupBy") ?? "frequency"
-
-        // Filter out hidden apps only in grid view (not search)
-        let displayApps = isSearchMode ? results : results.filter { !HiddenAppsManager.shared.isHidden(path: $0.path) }
-
-        // Group apps
-        let groupedApps: [(String, [LaunchItem])]
-        if groupBy == "letter" {
-            groupedApps = Dictionary(grouping: displayApps) { app -> String in
-                let firstChar = app.name.prefix(1).uppercased()
-                if firstChar.rangeOfCharacter(from: CharacterSet.letters) != nil {
-                    return firstChar
-                }
-                return "#"
-            }.sorted { $0.key < $1.key }
-        } else if groupBy == "category" {
-            // Group by category (function)
-            groupedApps = Dictionary(grouping: displayApps) { app -> String in
-                app.category ?? "Other"
-            }.sorted { $0.key < $1.key }
+        // Determine which apps to display
+        let displayApps: [LaunchItem]
+        if isSearchMode {
+            // In search/filter mode, use filteredResults directly (already filtered)
+            displayApps = filteredResults
         } else {
-            // Group by frequency (most used)
-            let sorted = displayApps.sorted { a, b in
+            // Default mode: show all apps, filter hidden
+            displayApps = results.filter { !HiddenAppsManager.shared.isHidden(path: $0.path) }
+        }
+
+        // Utilities paths
+        let utilitiesPaths = [
+            "/Applications/Utilities",
+            "/System/Applications/Utilities",
+            "/System/Library/CoreServices/Applications"
+        ]
+
+        // Helper to check if app is in Utilities
+        func isUtilitiesApp(_ app: LaunchItem) -> Bool {
+            for path in utilitiesPaths {
+                if app.path.hasPrefix(path) {
+                    return true
+                }
+            }
+            return false
+        }
+
+        // Helper to sort apps by frequency
+        func sortByFrequency(_ apps: [LaunchItem]) -> [LaunchItem] {
+            return apps.sorted { a, b in
                 // Manual score takes priority
                 let aManual = LaunchHistory.shared.manualScore(for: a.path)
                 let bManual = LaunchHistory.shared.manualScore(for: b.path)
@@ -1192,20 +1767,23 @@ final class LauncherWindow: NSWindow {
 
                 return a.name < b.name
             }
-            groupedApps = [(L("settings.groupBy.frequency"), sorted)]
         }
+
+        // Split into two groups and sort each independently
+        let commonApps = sortByFrequency(displayApps.filter { !isUtilitiesApp($0) })
+        let utilitiesApps = sortByFrequency(displayApps.filter { isUtilitiesApp($0) })
+
+        // Build grouped array
+        let groupedApps: [(String, [LaunchItem])] = [("", commonApps)] + (utilitiesApps.isEmpty ? [] : [("Utilities", utilitiesApps)])
 
         // Collect all apps for grid selection
         gridAppItems = groupedApps.flatMap { $0.1 }
 
         // Calculate total height needed
-        var totalHeight: CGFloat = 10 // top padding
-
-        // All apps section - grouped
+        var totalHeight: CGFloat = 0 // no top padding
         for (_, apps) in groupedApps {
-            // Only add group header height if there are multiple groups
-            if groupedApps.count > 1 {
-                totalHeight += groupHeaderHeight // group header
+            if !apps.isEmpty && groupedApps.count > 1 && groupedApps.first?.0 != "" {
+                totalHeight += groupHeaderHeight
             }
             let rows = Int(ceil(Double(apps.count) / Double(columns)))
             totalHeight += CGFloat(rows) * (itemHeight + spacing)
@@ -1217,7 +1795,7 @@ final class LauncherWindow: NSWindow {
         gridView.frame = NSRect(x: 0, y: 0, width: gridScrollView.bounds.width, height: contentHeight)
 
         // Start placing items from top (y=0 with flipped coordinates)
-        var y: CGFloat = 10
+        var y: CGFloat = 0
         var x: CGFloat = 10
         var globalIndex = 0
 
@@ -1225,14 +1803,26 @@ final class LauncherWindow: NSWindow {
         gridItemViews = []
 
         for (groupName, apps) in groupedApps {
-            // Group header - skip if only one group (frequency mode)
-            if groupedApps.count > 1 {
-                let groupLabel = NSTextField(labelWithString: groupName)
-                groupLabel.frame = NSRect(x: 10, y: y, width: 200, height: 16)
-                groupLabel.font = .systemFont(ofSize: 13, weight: .bold)
-                groupLabel.textColor = .labelColor
-                gridView.addSubview(groupLabel)
-                y += groupHeaderHeight
+            // Group header - show separator line with label for "Utilities" group
+            if groupName == "Utilities" && !apps.isEmpty {
+                let separatorY = y + 8
+                let lineWidth = gridView.bounds.width - 20
+
+                // "Utilities" label
+                let utilitiesLabel = NSTextField(labelWithString: "Utilities")
+                utilitiesLabel.frame = NSRect(x: 10, y: y, width: 70, height: 16)
+                utilitiesLabel.font = .systemFont(ofSize: 12, weight: .medium)
+                utilitiesLabel.textColor = .secondaryLabelColor
+                gridView.addSubview(utilitiesLabel)
+
+                // Horizontal line (right of label)
+                let lineStartX: CGFloat = 68
+                let lineView = NSView(frame: NSRect(x: lineStartX, y: separatorY + 6, width: lineWidth - lineStartX + 10, height: 1))
+                lineView.wantsLayer = true
+                lineView.layer?.backgroundColor = NSColor.separatorColor.cgColor
+                gridView.addSubview(lineView)
+
+                y += groupHeaderHeight + 4
             }
 
             x = 10
@@ -1258,7 +1848,6 @@ final class LauncherWindow: NSWindow {
                 y += itemHeight + spacing
             }
         }
-        // No need to scroll - flipped view naturally starts at top (y=0)
     }
 
     /// Update grid selection highlight without rebuilding the entire grid
@@ -1402,6 +1991,9 @@ final class LauncherWindow: NSWindow {
             self.results = items
             self.filteredResults = items
             LauncherIndex.shared.update(apps: items.map { ($0.name, $0.path, nil) })
+
+            // Update category buttons
+            self.updateCategoryButtons()
 
             // If launcher is visible, refresh the grid
             if self.isVisible {
@@ -1550,6 +2142,12 @@ extension LauncherWindow: NSSearchFieldDelegate {
             // Let system handle cursor movement in search field
             return false
         case #selector(NSResponder.insertNewline(_:)):
+            // Enter: activate focused category button or execute selection
+            if categoryButtonFocusIndex >= 0 {
+                // Activate focused category button
+                activateFocusedCategoryButton()
+                return true
+            }
             if isAutocompleteMode && !autocompleteSuggestions.isEmpty {
                 // Confirm autocomplete
                 saveToHistory()
@@ -1565,9 +2163,39 @@ extension LauncherWindow: NSSearchFieldDelegate {
             }
             return true
         case #selector(NSResponder.insertTab(_:)):
-            // Tab autocomplete
+            // Tab: navigate category buttons or autocomplete
+            if !isSearchMode && selectedCategory == nil {
+                // Navigate category buttons directly
+                let isShift = NSEvent.modifierFlags.contains(.shift)
+                navigateCategoryButtons(forward: !isShift)
+                return true
+            }
+            // Tab autocomplete in search mode
             performAutocomplete()
             return true
+        case #selector(NSResponder.deleteBackward(_:)):
+            // Backspace: if search field is empty and token exists, remove token
+            if searchField.stringValue.isEmpty && selectedCategory != nil {
+                selectedCategory = nil
+                categoryApps = []
+                categoryButtonFocusIndex = -1  // Reset button focus
+                removeCategoryToken()
+                // Reset button states
+                NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+                    for case let button as FocusableButton in categoryButtonsContainer.subviews {
+                        button.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+                        button.layer?.borderWidth = 0
+                    }
+                }
+                // Return to default launcher state
+                isSearchMode = false
+                gridScrollView.isHidden = false
+                scrollView.isHidden = true
+                previewScrollView.isHidden = true
+                updateGridView()
+                return true
+            }
+            return false
         default:
             // Let the system handle all other commands (copy, paste, cut, undo, redo, etc.)
             return false
@@ -1639,6 +2267,39 @@ extension LauncherWindow {
                 updateGridSelectionHighlight()
             } else {
                 hide()
+            }
+
+        case 48: // Tab
+            // Navigate category buttons in default mode
+            if !isSearchMode && selectedCategory == nil {
+                let isShift = event.modifierFlags.contains(.shift)
+                navigateCategoryButtons(forward: !isShift)
+            } else {
+                super.keyDown(with: event)
+            }
+
+        case 51: // Delete/Backspace
+            // If search field is empty and category token exists, remove token and return to default state
+            if searchField.stringValue.isEmpty && selectedCategory != nil {
+                selectedCategory = nil
+                categoryApps = []
+                categoryButtonFocusIndex = -1  // Reset button focus
+                removeCategoryToken()
+                // Reset button states
+                NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+                    for case let button as FocusableButton in categoryButtonsContainer.subviews {
+                        button.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+                        button.layer?.borderWidth = 0
+                    }
+                }
+                // Return to default launcher state
+                isSearchMode = false
+                gridScrollView.isHidden = false
+                scrollView.isHidden = true
+                previewScrollView.isHidden = true
+                updateGridView()
+            } else {
+                super.keyDown(with: event)
             }
 
         case 36, 76: // Enter / Return

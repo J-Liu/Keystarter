@@ -242,8 +242,21 @@ public final class NoteWindow: NSPanel {
         saveContent()
     }
 
-    public static func getNoteColor() -> NSColor {
-        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    public static func getNoteColor(appTheme: String? = nil) -> NSColor {
+        // Use provided theme, or read from UserDefaults
+        let theme = appTheme ?? UserDefaults.standard.string(forKey: "app.theme") ?? "system"
+
+        // Determine if we should use dark mode
+        let isDark: Bool
+        switch theme {
+        case "dark":
+            isDark = true
+        case "light":
+            isDark = false
+        default: // "system"
+            isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        }
+
         let key = isDark ? "note.darkColor" : "note.lightColor"
         let defaultColor = isDark ? defaultDarkColor : defaultLightColor
 
@@ -265,8 +278,8 @@ public final class NoteWindow: NSPanel {
         return .systemFont(ofSize: size)
     }
 
-    public func updateAppearance() {
-        let color = NoteWindow.getNoteColor()
+    public func updateAppearance(theme: String? = nil) {
+        let color = NoteWindow.getNoteColor(appTheme: theme)
         let font = NoteWindow.getNoteFont()
 
         containerView.layer?.backgroundColor = color.cgColor

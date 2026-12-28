@@ -61,8 +61,8 @@ final class HelperDelegate: NSObject {
     
     private func handleMessage(data: CFData) {
         let messageData = data as Data
-        let (type, noteId) = NoteIPC.parseMessage(messageData)
-        
+        let (type, noteId, theme) = NoteIPC.parseMessage(messageData)
+
         DispatchQueue.main.async {
             switch type {
             case .createNote:
@@ -78,7 +78,7 @@ final class HelperDelegate: NSObject {
             case .closeAllNotes:
                 self.closeAllNotes()
             case .updateAppearance:
-                self.updateAppearance()
+                self.updateAppearance(theme: theme)
             case .terminate:
                 NSApplication.shared.terminate(nil)
             default:
@@ -151,9 +151,9 @@ final class HelperDelegate: NSObject {
         noteWindows.removeAll()
     }
     
-    private func updateAppearance() {
+    private func updateAppearance(theme: String?) {
         for window in noteWindows.values {
-            window.updateAppearance()
+            window.updateAppearance(theme: theme)
         }
     }
 }

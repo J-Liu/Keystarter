@@ -273,23 +273,6 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         opacityRow.alignment = .centerY
         stack.addArrangedSubview(makeRow(label: L("settings.opacity"), control: opacityRow))
 
-        // Row: Group By
-        let groupByPopup = NSPopUpButton()
-        groupByPopup.addItem(withTitle: L("settings.groupBy.frequency"))
-        groupByPopup.addItem(withTitle: L("settings.groupBy.category"))
-        groupByPopup.addItem(withTitle: L("settings.groupBy.letter"))
-        let savedGroupBy = UserDefaults.standard.string(forKey: "launcher.groupBy") ?? "frequency"
-        let selectedTitle: String
-        switch savedGroupBy {
-        case "letter": selectedTitle = L("settings.groupBy.letter")
-        case "category": selectedTitle = L("settings.groupBy.category")
-        default: selectedTitle = L("settings.groupBy.frequency")
-        }
-        groupByPopup.selectItem(withTitle: selectedTitle)
-        groupByPopup.target = self
-        groupByPopup.action = #selector(groupByChanged(_:))
-        stack.addArrangedSubview(makeRow(label: L("settings.groupBy"), control: groupByPopup))
-
         // Row: Start at Login
         loginCheckbox = NSButton(
             checkboxWithTitle: L("settings.startAtLogin.checkbox"), target: self,
@@ -1356,19 +1339,6 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
         (NSApp.delegate as? AppDelegate)?.updateStatusBarTheme(theme)
     }
 
-    @objc private func groupByChanged(_ sender: NSPopUpButton) {
-        let title = sender.title
-        let groupBy: String
-        if title == L("settings.groupBy.letter") {
-            groupBy = "letter"
-        } else if title == L("settings.groupBy.category") {
-            groupBy = "category"
-        } else {
-            groupBy = "frequency"
-        }
-        UserDefaults.standard.set(groupBy, forKey: "launcher.groupBy")
-    }
-
     @objc private func loginItemChanged(_ sender: NSButton) {
         let enabled = sender.state == .on
         (NSApp.delegate as? AppDelegate)?.updateLoginItemState(enabled: enabled)
@@ -1692,6 +1662,12 @@ final class SettingsWindow: NSWindow, NSTabViewDelegate, NSTextFieldDelegate {
             appearance = nil  // System default
         }
         NSApp.appearance = appearance
+
+        // Notify components that theme changed
+        NotificationCenter.default.post(name: NSNotification.Name("NSAppearanceChangedNotification"), object: nil)
+
+        // Notify NoteWindow (independent process) to update theme
+        NoteClient.shared.updateAppearance()
     }
 
     private func generalTabSubview(withIdentifier id: String) -> NSView? {
