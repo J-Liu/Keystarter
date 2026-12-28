@@ -739,6 +739,9 @@ final class LauncherWindow: NSWindow {
         categoryApps = results.filter { $0.category == sender.title }
         // Show all apps in this category (instant, no search)
         filterCategoryApps(query: searchField.stringValue)
+
+        // Return focus to search field
+        makeFirstResponder(searchField)
     }
     
     private func showCategoryToken(category: String) {
