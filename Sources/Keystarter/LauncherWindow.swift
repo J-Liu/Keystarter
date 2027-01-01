@@ -2005,6 +2005,11 @@ final class LauncherWindow: NSWindow {
         }
     }
 
+    /// Check if macOS is running a beta/seed build (has SeedProgram.plist)
+    private static var isBetaMacOS: Bool = {
+        FileManager.default.fileExists(atPath: "/System/Library/CoreServices/SeedProgram.plist")
+    }()
+
     private func scanDirectoryForApps(at path: String, fileManager: FileManager, items: inout [LaunchItem], seenPaths: inout Set<String>) {
         guard let contents = try? fileManager.contentsOfDirectory(atPath: path) else { return }
 
@@ -2020,9 +2025,14 @@ final class LauncherWindow: NSWindow {
             if isDir.boolValue {
                 // If it's a .app bundle, add it
                 if name.hasSuffix(".app") {
+                    // Skip Feedback Assistant on non-beta macOS
+                    let displayName = (name as NSString).deletingPathExtension
+                    if displayName == "Feedback Assistant" && !Self.isBetaMacOS {
+                        continue
+                    }
+
                     if !seenPaths.contains(fullPath) {
                         seenPaths.insert(fullPath)
-                        let displayName = (name as NSString).deletingPathExtension
                         let category = readAppCategory(path: fullPath)
                         items.append(LaunchItem(name: displayName, path: fullPath, type: .application, category: category))
                     }
